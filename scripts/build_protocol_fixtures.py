@@ -192,3 +192,4 @@ def ensure_secrets() -> list[str]:
 
 if __name__ == "__main__":
     print("\n".join(build()))
+    ensure_secrets()

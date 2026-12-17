@@ -17,8 +17,9 @@ SQLite 事件存储 × FastAPI + Vue 工作台。
    no-new-privileges、默认无网络）。**不要对不可信题目启用本地子进程模式。**
 2. **网络隔离在代码层，不在内核层。** `offline` / `local_target` 通过策略检查拒绝网络工具，
    这是应用层约束；真正的网络阻断需要外部防火墙或 Docker 网络。
-3. **平台凭证只在控制侧。** 任何平台 token 只通过环境变量读取，绝不进入执行器环境或模型上下文；
-   提交默认关闭，需显式 `--enable-submission`。
+3. **平台凭证只在控制侧。** 任何平台 token 只通过环境变量读取；子进程环境使用最小白名单
+   （`PATH`/`HOME`/`LANG`/`LC_ALL`/`TMPDIR`），绝不进入模型上下文。答案交付只走本地
+   `candidate.submit` 与独立验收，仓库内没有自动向外部平台提交答案的工具。
 4. **Flag 秘密不进题目目录。** 预期 Flag 只以「盐 + SHA-256 摘要」存于 `validators/`
    （题目目录之外，`validators/*.flag.json` 不入库），校验用常量时间比较，
    校验器只返回 `accepted` / `rejected`，拒绝反馈不含标准答案。
@@ -41,12 +42,13 @@ python3 -m pip install -e ".[dev,web]" --break-system-packages
 ## 快速开始（离线，不需要任何密钥）
 
 ```bash
+python3 scripts/build_protocol_fixtures.py     # 生成示例题与本地 validator 摘要（*.flag.json 不入库）
 ctf-harness validate challs/rsa-basic
 ctf-harness solve challs/rsa-basic --mock      # 闭环演练，记录只落在 var/test
 ctf-harness runs --status SUCCEEDED
 ctf-harness export <run_id>
 ctf-harness serve                              # http://127.0.0.1:8765
-python3 -m pytest -q                           # 全量测试，Mock LLM
+python3 -m pytest -q                           # 后端全量测试（Mock LLM；缺失的 validator 摘要会自动生成）
 ```
 
 前端开发：
@@ -116,14 +118,15 @@ export LLM_API_KEY=...
 export LLM_MODEL=Qwen/Qwen3-14B
 ctf-harness solve challs/rsa-basic --model qwen3-14b
 
-# 远程授权靶机（三重显式开关，默认全关）
-ctf-harness solve challs/remote-web \
+# 远程授权靶机（需显式声明网络档与授权目标；不传 --allow-target 会直接拒绝）
+ctf-harness solve <challenge_dir> \
+  --model qwen3-14b \
   --network-profile authorized_remote \
-  --allow-target https://authorized.example \
-  --enable-submission
+  --allow-target https://authorized.example
 ```
 
-模型配置在 `config/models.yaml`。可用输入预算按下式计算，不硬编码：
+模型配置在 `config/models.yaml`，内置 `qwen3-14b`（读取 `LLM_*` 环境变量）、`keyless-example`
+（`requires_key: false` 的匿名端点模板，固定 `base_url`）与 `mock`（确定性脚本）。可用输入预算按下式计算，不硬编码：
 
 ```
 可用输入预算 = max_model_len - max_output_tokens - 系统与工具协议预留 - 安全余量
@@ -143,15 +146,18 @@ ctf-harness solve challs/remote-web \
   同一候选只提交一次——重复提交不产生新信息，会被拒答额度停掉。
 - 上传：`web.upload` 以 multipart/form-data 向授权目标发送一个文件
   （`content` / `content_base64` / `workspace_path` 三选一），用于上传类题目。
-- 预算：每轮都要重发工具 schema 与静态上下文，一轮实际花费约 5.6k token。
-  真实模型批次用 `--budget-profile real_model`（400k），默认 `default`（200k）保持与旧批次可比。
+- 预算：每轮都要重发工具 schema 与静态上下文，一轮实际花费约 5.6k token。档案定义在
+  `config/policy.yaml` 的 `budget_profiles`，用 `--budget-profile <name>` 选择：
+  `default`（60 步 / 200k token / 30 分钟）、`real_model`（80 步 / 2M token / 45 分钟）、
+  `phase1`（600 步 / 12M token / 120 分钟）、`range`（600 步 / 50M token / 45 分钟）、
+  `anon_endpoint`（30 步 / 400k token / 30 分钟）。
 - 候选分类：`src/ctf_harness/evaluation/flag_classes.py` 区分
   `verified / decoy / target-unverified / target-malformed / sample-flag / model-proposed /
   placeholder`；**只有 `verified` 算解出**，值在目标字节里不等于答案（页面可能给的是诱饵）。
 
 ## 评测
 
-指标口径见设计文档 §10.2，实现位于 `evaluation/metrics.py`。指标**只从明确事件计算**：
+指标口径见设计文档 §10.2，实现位于 `src/ctf_harness/evaluation/metrics.py`。指标**只从明确事件计算**：
 首次动作合规率来自 `action.validated`，没有模型输出的轮次不进入分母。
 
 - 独立验收覆盖率、全量任务达成率、条件正确率、端到端交付率
@@ -252,23 +258,43 @@ cd web && npx vitest run && npx playwright test
 node web/scripts/log-performance.mjs     # 长日志性能测量（1 万 / 5 万事件）
 ```
 
+在全新克隆里，`tests/conftest.py` 会在测试前补齐被 `.gitignore` 忽略的示例 validator 摘要
+（`validators/*.flag.json`）；依赖内部任务清单（XBOW/Range catalog）、历史运行记录、已构建前端
+或真实模型后端的用例会自动跳过，不会让测试失败。
+
 真实云 API、远程靶机与不可信题目的隔离验收需在授权环境中人工执行。
 
 ## 目录
 
 ```
 src/ctf_harness/
-  core/       orchestrator 状态机、context_manager 上下文投影与压缩、budget、events
+  core/       orchestrator 状态机、context_manager 上下文投影与压缩、observation_reducer、budget、events
   llm/        gateway 与后端适配（openai 兼容 / mock），逐请求记账
   tools/      工具注册表（单一来源）、Schema 校验、执行器
   sandbox/    Runtime 契约与后端（local-subprocess / docker）
-  verify/     独立 Flag 校验、格式校验、轨迹校验
+  adapters/   本地题目目录与任务清单适配
+  verify/     独立 Flag 校验、Natas 口令校验、格式校验、轨迹校验
   storage/    SQLite 库、迁移、仓储、历史导入、导出
   service/    RunService 与 EvaluationService（CLI 与 Web 共用）
   api/        FastAPI 应用、DTO、SSE
-  evaluation/ 指标、记录构建、能力任务
-  skills/     Skill 装载与路由
+  evaluation/ 指标、记录构建、候选分类、能力任务、A/B/C 实验
+  knowledge/  知识加载与目录
+  retrieval/  分层检索（FTS / vector / code_graph / graphrag）
+  evolution/  经验提炼、归纳、提升与 Skill 门控
+  skills/     Skill 装载、路由与 lint
+  report/     运行报告与链路报告
 config/       models / policy / runtime_profiles / retrieval / console
 registry/tools/tools.yaml   工具清单（Schema 与权限的单一来源）
-web/          Vue 3 + TypeScript 工作台
+knowledge/                   场景知识（Web/Crypto/Pwn/Misc/Reverse 与 lessons）
+docs/knowledge/              课程知识文档（Markdown + PDF）
+skill_registry/              15 个 Skill 的清单、正文、脚本与测试
+indexes/experience_corpus/   运行经验摘要（每条运行一份 JSON）
+indexes/experience_candidates/lessons.jsonl  经验候选池
+eval/                        评测套件、检索标签与能力任务
+challs/                      本地示例题（其 validator 摘要本地生成，不入库）
+validators/registry.yaml     validator 引用表（具体摘要不入库）
+web/                         Vue 3 + TypeScript 工作台
 ```
+
+不入库的内容：`runs/`、`var/`、`projects/`、真实 API key / `.env`、`validators/*.flag.json`、
+内部靶场任务清单（XBOW / Range / Natas catalog，含内网地址）以及本地工具缓存。
