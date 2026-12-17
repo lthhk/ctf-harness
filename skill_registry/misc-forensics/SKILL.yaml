@@ -1,0 +1,62 @@
+name: misc-forensics
+version: 1.1.0
+status: active
+tags: ['misc', 'forensics', 'stego']
+matchers:
+  keywords: ['misc', 'stego', 'pcap', 'pcapng', 'wireshark', 'tshark', 'capinfos', 'zip', 'rar', '7z', 'tar', 'gzip', 'binwalk', 'foremost', 'exiftool', 'stegsolve', 'zsteg', 'lsb', 'exif', '隐写', '流量', '压缩包', '取证', '文件头', '音频', '图片', '合并', '分离']
+  extensions: ['.zip', '.rar', '.7z', '.tar', '.gz', '.png', '.jpg', '.jpeg', '.gif', '.bmp', '.wav', '.mp3', '.pcap', '.pcapng']
+probe_questions:
+  - 附件的真实文件类型、头和尾是什么？
+  - 是否存在多余数据、嵌入文件、异常尺寸或元数据？
+  - 流量中哪个协议/流承载了有效载荷？
+preconditions:
+  - 目标属于授权任务清单
+  - 只在沙箱内解析未知附件
+recommended_tools:
+  - sandbox.exec
+  - workspace.read
+  - workspace.write
+  - artifact.read
+  - knowledge.lookup
+knowledge_refs:
+  - knowledge/misc/archive-crypto.md
+  - knowledge/misc/file-merge-split.md
+  - knowledge/misc/image-stego.md
+  - knowledge/misc/audio-stego.md
+  - knowledge/misc/traffic-analysis.md
+scripts: []
+tests: []
+provenance:
+  created_from_runs: []
+  evidence_refs: []
+  extractor_version: qwen3-adaptation-1.0
+  sources: ['docs/knowledge/16.Misc-压缩包加解密.pdf', 'docs/knowledge/17.Misc-文件识别、合并和分离.pdf', 'docs/knowledge/18.Misc-图片隐写.pdf', 'docs/knowledge/19.Misc-流量包分析.pdf', 'docs/knowledge/20.Misc-音频隐写.pdf']
+  distilled_to: ['knowledge/misc/archive-crypto.md', 'knowledge/misc/file-merge-split.md', 'knowledge/misc/image-stego.md', 'knowledge/misc/audio-stego.md', 'knowledge/misc/traffic-analysis.md']
+  format_inspiration: 'cyber-monster-v1（只借鉴结构）'
+  verification: '未经真实解题运行验证（evidence_refs 为空）'
+common_traps:
+  - 不要只看扩展名，先用 file/文件头判断真实类型
+  - 不要在宿主机直接打开未知附件
+  - 不要对加密压缩包盲目暴力破解
+  - 不要忽略文件尾附加数据和图片尺寸异常
+problem_pattern: 按文件真实类型分流到压缩包、文件修复、图片、音频或流量分析。
+trigger_conditions: ['misc', 'stego', 'pcap', 'zip', 'rar', 'binwalk', 'lsb', 'exif', '隐写', '流量', '压缩包', '取证', '音频', '图片']
+procedure:
+  - 用 file/xxd/binwalk 确认真实类型和尾随数据
+  - 按类型选择一个分支并做最小提取
+  - 对提取出的二级文件重新分诊
+  - 记录偏移/命令/哈希等可复核证据
+  - 无新证据时停止并汇报，不盲目爆破
+expected_observations:
+  - 一个提取出的文件、解码文本或可复核的流量字段
+  - 明确的文件偏移或协议流编号
+failure_modes:
+  - 扩展名误判
+  - 对加密包暴力破解
+  - 忽略多层嵌套/尾随数据
+tool_dependencies:
+  - sandbox.exec
+evidence_refs: []
+limitations:
+  - 仅用于授权训练靶场
+  - GUI 工具不可用时使用等价 CLI/Python

@@ -1,0 +1,50 @@
+# Python / test caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Environment and secrets (never commit)
+.env
+.env.*
+!.env.example
+*.key
+*.pem.key
+*.flag.json
+validators/*.flag.json
+
+# Runtime data, run records and generated caches
+var/
+runs/
+projects/
+skill_candidates/
+research/
+reports/
+*.log
+indexes/*.sqlite
+indexes/experience_candidates/.pool.lock
+
+# Internal task catalogs and one-off reports
+ranges-tasks.json
+xbow-blackbox-tasks.json
+natas-tasks.json
+*.pptx
+*.docx
+*.xlsx
+
+# Local tooling and artifacts
+.ocr-site/
+.qoder/
+.qoder-office-pptx-locks/
+.workbuddy/
+.DS_Store
+web/node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+web/blob-report/
+web/.playwright/

@@ -1,0 +1,65 @@
+name: rev-analysis
+version: 1.1.0
+status: active
+tags: ['reverse', 'binary']
+matchers:
+  keywords: ['reverse', 'rev', 'elf', 'exe', 'apk', 'pyc', 'ida', 'ghidra', 'objdump', 'gdb', 'lldb', 'strace', 'ltrace', 'frida', 'unpack', 'maze', '逆向', '反编译', '调试', '迷宫', '壳']
+  extensions: ['.elf', '.exe', '.apk', '.pyc', '.so', '.dll']
+probe_questions:
+  - 文件类型、架构、保护机制和入口点是什么？
+  - 关键比较/分支位于哪个函数，输入如何流入？
+  - 静态路径是否被壳或反调试阻断，需要动态验证？
+preconditions:
+  - 目标属于授权任务清单
+  - 只在授权沙箱内执行未知二进制
+recommended_tools:
+  - sandbox.exec
+  - workspace.read
+  - workspace.write
+  - artifact.read
+  - session.open
+  - session.write
+  - session.read
+  - session.close
+  - knowledge.lookup
+knowledge_refs:
+  - docs/knowledge/6.Reverse-静态调试.md
+  - docs/knowledge/7.Reverse-动态调试.md
+  - docs/knowledge/8.Reverse-迷宫逆向.md
+  - docs/knowledge/9.Reverse-语言特性.md
+  - docs/knowledge/10.Reverse-加密算法.md
+scripts: []
+tests: []
+provenance:
+  created_from_runs: []
+  evidence_refs: []
+  extractor_version: qwen3-adaptation-1.0
+  sources: ['docs/knowledge/6.Reverse-静态调试.md', 'docs/knowledge/7.Reverse-动态调试.md', 'docs/knowledge/8.Reverse-迷宫逆向.md', 'docs/knowledge/9.Reverse-语言特性.md', 'docs/knowledge/10.Reverse-加密算法.md']
+  format_inspiration: 'cyber-monster-v1（只借鉴结构）'
+  verification: '未经真实解题运行验证（evidence_refs 为空）'
+common_traps:
+  - 不要在宿主机直接运行不可信样本
+  - 不要把 strings 中的可打印串直接当最终答案
+  - 不要在未确认架构/位数时套用错误的调用约定
+problem_pattern: 先做二进制分诊，再按静态、动态、迷宫或语言特性分支恢复校验逻辑。
+trigger_conditions: ['reverse', 'elf', 'pe', 'apk', 'pyc', 'ida', 'ghidra', 'gdb', 'unpack', 'maze', '逆向', '反编译', '调试', '迷宫', '壳']
+procedure:
+  - 用 file/checksec/strings/readelf 做最小分诊
+  - 定位输入读取点和比较点
+  - 选择静态恢复或动态断点验证
+  - 用脚本复现校验并求出通过条件
+  - 验证候选后按公开格式提交
+expected_observations:
+  - 一个可复现的通过条件或明文
+  - 关键地址/函数/常量与输入之间的对应关系
+failure_modes:
+  - 未分诊就盲目反编译
+  - 陷入壳或反调试而未切换动态
+  - 手工穷举迷宫或大空间
+tool_dependencies:
+  - sandbox.exec
+  - session.open
+evidence_refs: []
+limitations:
+  - 仅用于授权训练靶场
+  - 不提供绕过真实软件许可或保护的方法

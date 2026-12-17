@@ -1,0 +1,50 @@
+# Example model configuration. Point these env vars at any OpenAI-compatible endpoint.
+default: qwen3-14b
+
+models:
+  qwen3-14b:
+    backend: openai-compatible
+    base_url_env: LLM_BASE_URL
+    api_key_env: LLM_API_KEY
+    model_env: LLM_MODEL
+    model_id: Qwen/Qwen3-14B
+    model_revision: "pinned-by-deployment"
+    tokenizer_revision: "pinned-by-deployment"
+    quantization: null
+    context:
+      max_model_len: 32768
+      max_output_tokens: 2048
+      max_output_tokens_thinking: 8192
+      enable_yarn: false
+      reserve_system_tokens: 1024
+      safety_margin: 512
+    sampling:
+      thinking: {temperature: 0.6, top_p: 0.95, top_k: 20, min_p: 0.0}
+      non_thinking: {temperature: 0.3, top_p: 0.8, top_k: 20, min_p: 0.0}
+    thinking_default: true
+    timeouts: {request_s: 120, retries: 4}
+
+  keyless-example:
+    backend: openai-compatible
+    base_url: http://localhost:8000/v1
+    requires_key: false
+    model_env: LLM_MODEL_KEYLESS
+    model_id: example-model
+    model_revision: "pinned-by-deployment"
+    tokenizer_revision: "pinned-by-deployment"
+    context:
+      max_model_len: 32768
+      max_output_tokens: 2048
+      max_output_tokens_thinking: 8192
+      reserve_system_tokens: 1024
+      safety_margin: 512
+    thinking_default: false
+    timeouts: {request_s: 120, retries: 2}
+
+  mock:
+    backend: mock
+    scripted_responses: tests/fixtures/mock_rsa_sequence.jsonl
+
+notes: >-
+  max_input_budget = max_model_len - max_output_tokens - reserve_system_tokens - safety_margin.
+  Adjust the context limits to match the actual deployment.

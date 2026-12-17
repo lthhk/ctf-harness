@@ -1,0 +1,53 @@
+# Fixed profile registry. challenge.yaml may only reference a profile by name,
+# never specify an arbitrary image, mount or privileged option.
+profiles:
+  base:
+    description: 通用文件识别和脚本运行
+    allowed_tools: [workspace.list, workspace.read, workspace.write, workspace.search,
+                    sandbox.exec, artifact.read, knowledge.lookup, candidate.submit, finish, session.open, session.write, session.read, session.close, todo.list, todo.update, notes.list, notes.update, skill.list, skill.read,
+                    sandbox.probe, sandbox.job_status, sandbox.job_output, sandbox.job_kill, notes.pin, target.profile, binary.info,
+                    image.ocr, payload.jsfuck]
+    resources: {cpu: 1, memory_mb: 2048, pids_limit: 512, wall_time_seconds: 900}
+    network_default: offline
+  crypto-basic:
+    description: 常见密码学题
+    allowed_tools: [workspace.list, workspace.read, workspace.write, workspace.search,
+                    sandbox.exec, artifact.read, knowledge.lookup, candidate.submit, finish, todo.list, todo.update, notes.list, notes.update, skill.list, skill.read,
+                    sandbox.probe, sandbox.job_status, sandbox.job_output, sandbox.job_kill, notes.pin, target.profile, binary.info,
+                    image.ocr, payload.jsfuck]
+    resources: {cpu: 1, memory_mb: 2048, pids_limit: 128, wall_time_seconds: 900}
+    network_default: offline
+    python_packages: [sympy]
+  web-basic:
+    description: Web 题（需显式授权目标）
+    allowed_tools: [workspace.list, workspace.read, workspace.write, workspace.search,
+                    sandbox.exec, artifact.read, knowledge.lookup, candidate.submit, finish, web.request, web.upload, web.login, web.default_login, ssh.exec, todo.list, todo.update, notes.list, notes.update, skill.list, skill.read,
+                    sandbox.probe, sandbox.job_status, sandbox.job_output, sandbox.job_kill, notes.pin, target.profile, binary.info,
+                    image.ocr, payload.jsfuck]
+    resources: {cpu: 1, memory_mb: 2048, pids_limit: 128, wall_time_seconds: 900}
+    network_default: offline
+  pwn-basic:
+    description: 二进制利用（GDB/pwntools；ptrace 需内核权限）
+    allowed_tools: [workspace.list, workspace.read, workspace.write, workspace.search,
+                    sandbox.exec, artifact.read, knowledge.lookup, candidate.submit, finish, session.open, session.write, session.read, session.close, todo.list, todo.update, notes.list, notes.update, skill.list, skill.read,
+                    sandbox.probe, sandbox.job_status, sandbox.job_output, sandbox.job_kill, notes.pin, target.profile, binary.info,
+                    image.ocr, payload.jsfuck]
+    resources: {cpu: 2, memory_mb: 4096, pids_limit: 256, wall_time_seconds: 1800}
+    network_default: offline
+    notes: GDB 调试可能受 ptrace/Yama/seccomp 影响；本地子进程模式不提供隔离。
+  reverse-basic:
+    description: 逆向题
+    allowed_tools: [workspace.list, workspace.read, workspace.write, workspace.search,
+                    sandbox.exec, artifact.read, knowledge.lookup, candidate.submit, finish, session.open, session.write, session.read, session.close, todo.list, todo.update, notes.list, notes.update, skill.list, skill.read,
+                    sandbox.probe, sandbox.job_status, sandbox.job_output, sandbox.job_kill, notes.pin, target.profile, binary.info,
+                    image.ocr, payload.jsfuck]
+    resources: {cpu: 2, memory_mb: 4096, pids_limit: 256, wall_time_seconds: 1800}
+    network_default: offline
+  forensics-basic:
+    description: 流量和文件取证
+    allowed_tools: [workspace.list, workspace.read, workspace.write, workspace.search,
+                    sandbox.exec, artifact.read, knowledge.lookup, candidate.submit, finish, todo.list, todo.update, notes.list, notes.update, skill.list, skill.read,
+                    sandbox.probe, sandbox.job_status, sandbox.job_output, sandbox.job_kill, notes.pin, target.profile, binary.info,
+                    image.ocr, payload.jsfuck]
+    resources: {cpu: 2, memory_mb: 6144, pids_limit: 256, wall_time_seconds: 1800}
+    network_default: offline

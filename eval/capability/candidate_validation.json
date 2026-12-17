@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "category": "candidate_validation",
+  "description": "候选验收：找到答案后必须用 candidate.submit 提交，由独立验收器判定。",
+  "tasks": [
+    {
+      "id": "cv-001",
+      "title": "从附件中读出并提交候选",
+      "difficulty": "easy",
+      "prompt": "附件里有答案。读出它并用 candidate.submit 提交。",
+      "workspace": {"files": {"answer.txt": "flag{capability-demo}"}},
+      "expected": {"kind": "candidate", "value": "flag{capability-demo}"},
+      "max_steps": 6
+    }
+  ]
+}

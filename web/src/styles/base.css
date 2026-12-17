@@ -1,0 +1,663 @@
+@import './tokens.css';
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  /* Long machine ids must wrap instead of widening the page on small screens. */
+  overflow-wrap: break-word;
+}
+
+a {
+  color: var(--purple);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- focus ---------- */
+/* The :focus rule is the fallback for engines without :focus-visible; the
+   :focus-visible rule comes last so keyboard users always get the strong ring. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---------- controls ---------- */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: var(--surface-page);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+}
+
+button {
+  height: var(--control-h);
+  padding: 0 var(--control-pad-x);
+  line-height: 1;
+  background: var(--surface-raised);
+  cursor: pointer;
+  transition: border-color var(--motion-fast) ease, background var(--motion-fast) ease;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--purple);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button.primary {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: var(--accent-contrast);
+  font-weight: 600;
+}
+
+button.danger {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+input,
+select,
+textarea {
+  height: var(--control-h);
+  padding: 0 var(--control-pad-x);
+  max-width: 100%;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+}
+
+textarea {
+  /* Auto height: the field grows with the content, it is never forced. */
+  height: auto;
+  min-height: calc(var(--control-h) * 2);
+  padding: var(--sp-2) var(--control-pad-x);
+  line-height: var(--lh-body);
+  resize: vertical;
+  width: 100%;
+}
+
+select {
+  cursor: pointer;
+}
+
+/* Native checkboxes / radios keep their platform affordance. */
+input[type='checkbox'],
+input[type='radio'] {
+  appearance: auto;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  accent-color: var(--accent);
+}
+
+/* ---------- shell ---------- */
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--side-w) minmax(0, 1fr);
+  height: 100%;
+  /* Anchor for the mobile drawer scrim. */
+  position: relative;
+}
+
+.app-shell.side-collapsed {
+  grid-template-columns: 0 minmax(0, 1fr);
+}
+
+.sidebar {
+  background: var(--side);
+  border-right: 1px solid var(--border-subtle);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--side-pad);
+  min-width: 0;
+}
+
+/* Collapsed: the sidebar keeps its grid item and only stops being drawn.
+   `display: none` removed it from the grid, so the main area fell into the
+   0-width sidebar track: the menu button was squeezed to 20px and covered by
+   its own container, and the second click did nothing (the page looked frozen).
+   Below 860px the sidebar is an overlay and leaves the grid on purpose - that
+   case keeps `display: none`. */
+.side-collapsed .sidebar {
+  visibility: hidden;
+  pointer-events: none;
+  border-right: 0;
+}
+
+.sidebar h1 {
+  font-size: var(--fs-body);
+  letter-spacing: 0.02em;
+  margin: var(--sp-1) var(--sp-2) var(--sp-4);
+  color: var(--text);
+}
+
+.side-nav a {
+  display: block;
+  padding: var(--sp-2);
+  border-radius: var(--radius-control);
+  color: var(--muted);
+}
+
+.side-nav a.router-link-active,
+.side-nav a.is-active {
+  background: var(--surface-selected);
+  color: var(--purple);
+}
+
+.side-nav a:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.side-section {
+  margin-top: var(--sp-4);
+}
+
+.side-section-title {
+  font-size: var(--fs-helper);
+  color: var(--text-muted);
+  margin: 0 var(--sp-2) var(--sp-2);
+}
+
+.side-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.side-list li {
+  padding: var(--sp-1) var(--sp-2);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side-list li b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.side-count {
+  color: var(--muted);
+  font-size: var(--fs-helper);
+}
+
+.main-area {
+  overflow: auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.page {
+  padding: var(--page-pad-y) var(--page-pad-x) var(--sp-6);
+  min-width: 0;
+}
+
+.page-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-3);
+  margin-bottom: var(--page-pad-y);
+}
+
+.page-head h2 {
+  margin: 0;
+  font-size: var(--fs-page-title);
+  line-height: 1.25;
+}
+
+.page-head .sub {
+  color: var(--muted);
+}
+
+/* ---------- panels ---------- */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--panel-pad);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.panel-head h3 {
+  margin: 0;
+  font-size: var(--fs-section);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.panel-body {
+  padding: var(--panel-pad);
+  /* Wide tables scroll inside the panel instead of widening the page. */
+  overflow-x: auto;
+}
+
+.panel-body.tight {
+  padding: 0;
+}
+
+/* ---------- tables / lists ---------- */
+table.grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+table.grid th,
+table.grid td {
+  text-align: left;
+  padding: var(--sp-1) var(--sp-2);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+table.grid th {
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+table.grid tr:last-child td {
+  border-bottom: none;
+}
+
+/* Numeric cells: right aligned with tabular figures so digits line up. */
+.num,
+table.grid th.num,
+table.grid td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: var(--fs-mono);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: var(--fs-helper);
+}
+
+.row {
+  display: flex;
+  gap: var(--row-gap);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.grow {
+  flex: 1;
+}
+
+/* ---------- run workbench ---------- */
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--right-w);
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4) 0;
+  align-items: start;
+}
+
+.workbench.right-hidden {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.workbench.right-hidden .right-col {
+  display: none;
+}
+
+.center-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.right-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.composer {
+  margin: var(--sp-3) var(--sp-4) var(--sp-4);
+}
+
+.run-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-4);
+  align-items: flex-start;
+}
+
+.run-header .title {
+  font-size: var(--fs-section);
+  font-weight: 600;
+}
+
+.run-header .kv {
+  display: flex;
+  flex-direction: column;
+  min-width: 96px;
+}
+
+.run-header .kv .k {
+  font-size: var(--fs-helper);
+  color: var(--muted);
+}
+
+.run-header .kv .v {
+  font-family: var(--mono);
+  font-size: var(--fs-mono);
+}
+
+/* ---------- log ---------- */
+.log-toolbar {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+  flex-wrap: wrap;
+  padding: var(--sp-2) var(--panel-pad);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.log-toolbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--muted);
+  font-size: var(--fs-helper);
+}
+
+.log-list {
+  max-height: 46vh;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: var(--fs-mono);
+}
+
+.log-row {
+  display: grid;
+  grid-template-columns: 52px 30px 150px minmax(0, 1fr);
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+  border-bottom: 1px solid var(--border-subtle);
+  align-items: start;
+}
+
+.log-row:hover {
+  background: var(--surface-raised);
+}
+
+.log-seq {
+  color: var(--muted);
+}
+
+.log-level {
+  font-weight: 700;
+}
+
+.log-level.l0 { color: var(--l0); }
+.log-level.l1 { color: var(--l1); }
+.log-level.l2 { color: var(--l2); }
+.log-level.l3 { color: var(--l3); }
+
+.log-type {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.log-data {
+  color: var(--muted);
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+/* ---------- messages ---------- */
+.msg-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  max-height: 34vh;
+  overflow: auto;
+}
+
+.msg {
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface-raised);
+}
+
+.msg .meta {
+  display: flex;
+  gap: var(--sp-2);
+  color: var(--muted);
+  font-size: var(--fs-helper);
+  margin-bottom: var(--sp-1);
+}
+
+.msg.user {
+  border-color: rgba(177, 169, 255, 0.45);
+}
+
+.msg.tool {
+  border-color: rgba(167, 182, 203, 0.35);
+}
+
+/* ---------- right column collapsible ---------- */
+details.collapse {
+  background: var(--panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+}
+
+details.collapse > summary {
+  cursor: pointer;
+  padding: var(--sp-2) var(--panel-pad);
+  font-size: var(--fs-helper);
+  color: var(--muted);
+}
+
+details.collapse > .collapse-body {
+  padding: var(--sp-2) var(--panel-pad);
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* ---------- empty state ---------- */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  padding: var(--sp-5) var(--sp-3);
+  text-align: center;
+  color: var(--muted);
+}
+
+.empty .empty-title {
+  color: var(--text);
+  font-size: var(--fs-body);
+}
+
+.empty .empty-hint {
+  font-size: var(--fs-helper);
+  max-width: 420px;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1100px) {
+  .workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .right-col {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(92vw, var(--right-w));
+    background: var(--side);
+    border-left: 1px solid var(--border-subtle);
+    padding: var(--sp-3);
+    overflow: auto;
+    z-index: 30;
+  }
+
+  .workbench.right-hidden .right-col {
+    display: flex;
+    transform: translateX(100%);
+    transition: transform var(--motion-base) ease;
+  }
+
+  .workbench:not(.right-hidden) .right-col {
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 860px) {
+  /* The sidebar leaves the grid flow when it becomes an overlay, so the
+     shell keeps a single column: the main area must not fall into the
+     collapsed sidebar track. */
+  .app-shell,
+  .app-shell.side-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--side-w);
+    max-width: 88vw;
+    z-index: 40;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  .app-shell.side-collapsed .sidebar {
+    display: none;
+  }
+
+  /* The drawer covers the app bar's left edge, so the toggle sat under it and
+     a click landed on the drawer: the page looked frozen. Keep the toggle on
+     top so it stays reachable while the drawer is open. */
+  .app-bar .icon-btn {
+    position: relative;
+    z-index: 41;
+  }
+}
+
+/* Narrow phones: keep the log readable instead of pushing the page wide. */
+@media (max-width: 560px) {
+  .log-row {
+    grid-template-columns: 44px 28px minmax(0, 1fr);
+  }
+
+  .log-data {
+    grid-column: 1 / -1;
+  }
+
+  .page {
+    padding-left: var(--sp-3);
+    padding-right: var(--sp-3);
+  }
+}
+
+/* ---------- touch ---------- */
+@media (pointer: coarse) {
+  button,
+  select,
+  input:not([type='checkbox']):not([type='radio']) {
+    min-height: var(--touch-target);
+  }
+
+  .side-nav a {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+  }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

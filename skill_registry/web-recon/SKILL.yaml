@@ -1,0 +1,54 @@
+name: web-recon
+version: 1.6.1
+status: active
+tags: ['web', 'recon']
+matchers:
+  keywords: ['web', 'login', 'form', 'robots', 'openapi', 'recon', '登录', '表单', '侦察']
+probe_questions:
+  - 当前页面/响应中是否存在与 web-recon 相关的已确认输入点？
+  - 观察结果是否足以支持下一步，而不是重复失败动作？
+preconditions:
+  - 目标属于授权任务清单
+recommended_tools:
+  - web.request
+  - web.login
+  - web.default_login
+  - artifact.read
+  - knowledge.lookup
+knowledge_refs:
+  - playbook.md
+  - knowledge/web/framework-request-rejection.md
+scripts: []
+tests: []
+provenance:
+  created_from_runs: []
+  evidence_refs: []
+  extractor_version: qwen3-adaptation-1.0
+  sources: ['skill_registry/web-recon/playbook.md', 'knowledge/web/blackbox-discipline.md']
+  format_inspiration: 'cyber-monster-v1（只借鉴结构）'
+  verification: '未经真实解题运行验证（evidence_refs 为空）'
+common_traps:
+  - 不要在未确认输入点时盲注
+  - 不要猜不存在的端点
+  - 原始 HTML 应落 Artifact，上下文只保留摘要
+  - 题目禁止读取源码或容器文件系统时，不得把 app.py/config/系统文件当文件名探测目标
+problem_pattern: 对授权 Web 目标做结构化侦察，找出真实入口、表单、API 和技术栈。
+trigger_conditions: ['web', 'login', 'form', 'robots', 'openapi', 'recon', '登录', '表单', '侦察']
+procedure:
+  - 读取首页并提取 title/forms/links/comments
+  - 检查 robots.txt、sitemap.xml、openapi.json、docs
+  - 识别 Cookie、JWT、框架和错误页
+  - 只把已确认的入口写入计划
+expected_observations:
+  - 至少一个可复核的 HTTP 响应或 Artifact
+  - 明确的下一步或停止理由
+failure_modes:
+  - 输入点未确认
+  - 重复失败动作
+  - 目标不可达或认证失败
+tool_dependencies:
+  - web.request
+evidence_refs: []
+limitations:
+  - 仅用于授权训练靶场
+  - 不替代人工判断

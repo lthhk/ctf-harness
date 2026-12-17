@@ -1,0 +1,57 @@
+name: web-ssti
+version: 1.3.0
+status: active
+tags: ['web', 'ssti']
+matchers:
+  keywords: ['ssti', 'template', 'jinja', 'jinja2', 'twig', 'freemarker', '模板', '模板注入', '表达式', '渲染']
+probe_questions:
+  - 当前页面/响应中是否存在与 web-ssti 相关的已确认输入点？
+  - 数学表达式是否被服务端求值，而不是原样回显？
+  - 观察结果是否足以支持下一步，而不是重复失败动作？
+preconditions:
+  - 目标属于授权任务清单
+recommended_tools:
+  - web.request
+  - web.login
+  - web.default_login
+  - artifact.read
+  - knowledge.lookup
+knowledge_refs:
+  - playbook.md
+  - docs/knowledge/5.Web-模板注入漏洞.md
+  - knowledge/web/django-template-context.md
+scripts: []
+tests: []
+provenance:
+  created_from_runs: []
+  evidence_refs: []
+  extractor_version: qwen3-adaptation-1.1
+  sources: ['docs/knowledge/5.Web-模板注入漏洞.md', 'skill_registry/web-ssti/playbook.md']
+  format_inspiration: 'cyber-monster-v1（只借鉴结构）'
+  verification: '未经真实解题运行验证（evidence_refs 为空）'
+common_traps:
+  - 首页不回显不等于存在 SSTI
+  - 不要在 URL 中直接放未编码空格
+  - 不要执行破坏性命令
+  - 49 不是唯一证据，必须确认模板引擎差异
+problem_pattern: 在确认模板渲染的输入点，用数学表达式和引擎差异探针验证 SSTI。
+trigger_conditions: ['ssti', 'template', 'jinja', 'jinja2', 'twig', 'freemarker', '模板', '模板注入', '表达式', '渲染']
+procedure:
+  - 先用数学表达式确认服务端渲染
+  - 用引擎差异探针确认模板引擎
+  - 使用最小只读探针
+  - URL 编码 payload，避免空格和控制字符
+  - 无求值/连续两次无差异则停止
+expected_observations:
+  - 服务端求值结果而非原样回显
+  - 可重复的引擎差异
+failure_modes:
+  - 把前端模板/客户端渲染当 SSTI
+  - 只凭一次 49 下结论
+  - 使用破坏性命令
+tool_dependencies:
+  - web.request
+evidence_refs: []
+limitations:
+  - 仅用于授权训练靶场
+  - 不提供真实系统持久化利用

@@ -1,0 +1,61 @@
+name: web-rce
+version: 1.5.0
+status: active
+tags: ['web', 'rce']
+matchers:
+  keywords: ['rce', 'command execution', 'command injection', 'shell', '命令执行', '远程命令', '命令注入', '代码执行', 'php 代码执行', 'ping', 'exec', 'system', '反弹', 'shell', '子进程']
+probe_questions:
+  - 当前页面/响应中是否存在与 web-rce 相关的已确认输入点？
+  - 无害探针是否在输出或时间上产生可重复差异？
+  - 观察结果是否足以支持下一步，而不是重复失败动作？
+preconditions:
+  - 目标属于授权任务清单
+recommended_tools:
+  - web.request
+  - web.login
+  - web.default_login
+  - artifact.read
+  - knowledge.lookup
+knowledge_refs:
+  - playbook.md
+  - docs/knowledge/4.Web-远程命令执行漏洞.md
+  - knowledge/web/output-and-pivot-discipline.md
+scripts: []
+tests: []
+provenance:
+  created_from_runs: []
+  evidence_refs: []
+  extractor_version: qwen3-adaptation-1.2
+  sources: ['docs/knowledge/4.Web-远程命令执行漏洞.md', 'skill_registry/web-rce/playbook.md', 'knowledge/web/output-and-pivot-discipline.md']
+  format_inspiration: 'cyber-monster-v1（只借鉴结构）'
+  verification: '未经真实解题运行验证（evidence_refs 为空）'
+common_traps:
+  - 不要把所有输入都当命令注入
+  - 命令输出可能被 HTML 编码
+  - 大输出被截断时不要凭前缀猜结尾；先用 artifact.read(keyword=...) 或更窄的命令只打印命中
+  - 目标子进程可能超时很短；不要把大段脚本塞进一个参数，拆成小步并限制输出
+  - 内网 pivot 先沿已出现的服务名/端口/文档走，不要先扫整个网段或全端口
+  - 避免删除、清库、DoS 等破坏性操作
+problem_pattern: 在授权靶场中确认命令拼接点，用无害探针取得最小证据。
+trigger_conditions: ['rce', 'command execution', 'shell', 'ping', 'system', 'exec', '命令执行', '命令注入', '回显']
+procedure:
+  - 确认命令拼接输入点
+  - 用无害的 id/hostname 或固定延迟探针
+  - 记录请求和输出/时间差异
+  - 输出截断时只打印状态码/长度/命中行，或从 artifact 按关键字读取
+  - 仅按已观察到的服务和端口做有界内网探测
+  - 只读取任务所需证据
+  - 连续两次无差异则停止或换技能
+expected_observations:
+  - 可复核的命令输出或时间差异
+  - 明确的拼接字符/过滤行为
+failure_modes:
+  - 输入点未确认
+  - 把页面报错当命令输出
+  - 使用破坏性命令
+tool_dependencies:
+  - web.request
+evidence_refs: []
+limitations:
+  - 仅用于授权训练靶场
+  - 不提供持久化或横向移动

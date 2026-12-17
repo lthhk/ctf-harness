@@ -1,0 +1,53 @@
+# Four separated corpora. Never vectorize full dialogues, flags or writeups into
+# an Agent-retrievable corpus. Case Memory is isolated from reusable Skill Memory.
+corpora:
+  knowledge_corpus: docs/knowledge
+  seed_corpus: knowledge
+  code_corpus: indexes/code_corpus
+  experience_corpus: indexes/experience_corpus
+  skill_corpus: skill_registry
+
+# Raw run archives are kept for offline audit only.  They contain transcript
+# excerpts and are never indexed into an Agent-retrievable corpus; promoted
+# lessons enter through knowledge/<category>/lessons-<scene>.md instead.
+offline_corpora:
+  - experience_corpus
+
+# Default only FTS. Enable heavier layers only after measurement proves benefit.
+enabled_layers:
+  fts: true
+  vector: false
+  code_graph: false
+  graphrag: false
+
+chunk: {size: 800, overlap: 100}
+top_k: 8
+max_context_tokens: 4096
+reranker:
+  enabled: false
+  model: null
+
+embeddings:
+  provider: hashing          # hashing | cloud
+  model_env: EMBED_MODEL
+  base_url_env: EMBED_BASE_URL
+  api_key_env: EMBED_API_KEY
+  dim: 256
+
+fts:
+  backend: sqlite-fts5
+  db_path: indexes/fts.sqlite
+
+code_graph:
+  parser: tree-sitter
+  max_hops: 2                # entry-driven local subgraph, not full repo
+  bind_revision: true
+
+graphrag:
+  # lightweight entity-relation extraction; NOT Microsoft GraphRAG full pipeline
+  community_map_reduce: false
+  max_entities_per_doc: 40
+
+metrics:
+  recall_k: [1, 3, 5]
+  labels_path: eval/labels/retrieval_queries.jsonl

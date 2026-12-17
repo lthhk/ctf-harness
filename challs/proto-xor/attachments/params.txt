@@ -1,0 +1,4 @@
+cipher_hex = 10c8
+key = 5a
+
+flag = flag{xor_<整数>}

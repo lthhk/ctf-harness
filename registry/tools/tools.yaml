@@ -1,0 +1,508 @@
+# Tool registry. Each tool is the single source of truth for schema + permissions.
+# Skills only recommend tools; they cannot modify these fields or raise permissions.
+tools:
+  - name: workspace.list
+    version: "1.0"
+    description: 列出 Workspace 内的文件与目录
+    parameters:
+      type: object
+      properties:
+        path: {type: string, default: "."}
+      additionalProperties: false
+    side_effect: read_only
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: workspace.read
+    version: "1.0"
+    description: 读取 Workspace 内指定文件，可按行或字节范围
+    parameters:
+      type: object
+      properties:
+        path: {type: string}
+        offset: {type: integer, minimum: 0, default: 0}
+        limit: {type: integer, minimum: 1, maximum: 100000, default: 200}
+      required: [path]
+      additionalProperties: false
+    side_effect: read_only
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: workspace.write
+    version: "1.0"
+    description: 在 Workspace 内创建或更新解题脚本，路径必须位于 Workspace 内
+    parameters:
+      type: object
+      properties:
+        path: {type: string}
+        content: {type: string}
+      required: [path, content]
+      additionalProperties: false
+    side_effect: workspace_write
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: workspace.search
+    version: "1.0"
+    description: 在 Workspace 中按文本或正则搜索
+    parameters:
+      type: object
+      properties:
+        pattern: {type: string}
+        path: {type: string, default: "."}
+        regex: {type: boolean, default: false}
+      required: [pattern]
+      additionalProperties: false
+    side_effect: read_only
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: sandbox.exec
+    version: "1.0"
+    description: 在隔离执行环境中一次性执行结构化命令（argv 数组，禁止 shell 拼接）
+    parameters:
+      type: object
+      properties:
+        argv: {type: array, items: {type: string}, minItems: 1}
+        cwd: {type: string, default: "."}
+        timeout_seconds: {type: integer, minimum: 1, maximum: 900, default: 30}
+        stdin_text: {type: [string, "null"], default: null}
+        background: {type: boolean, default: false, description: "后台运行并立即返回 job_id；长任务用它，再用 sandbox.job_* 轮询"}
+        max_lifetime_seconds: {type: integer, minimum: 1, maximum: 3600, default: 3600, description: "仅 background=true 时生效"}
+      required: [argv, cwd, timeout_seconds, stdin_text]
+      additionalProperties: false
+    side_effect: process
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: session.open
+    version: "1.0"
+    description: 启动持久交互式进程（GDB、TCP 客户端等），返回 session_id
+    parameters:
+      type: object
+      properties:
+        argv: {type: array, items: {type: string}, minItems: 1}
+        cwd: {type: string, default: "."}
+        timeout_seconds: {type: integer, minimum: 1, maximum: 300, default: 60}
+      required: [argv]
+      additionalProperties: false
+    side_effect: process
+    allowed_profiles: [base, pwn-basic, reverse-basic]
+    enabled: true
+
+  - name: session.write
+    version: "1.0"
+    description: 向交互式会话发送输入
+    parameters:
+      type: object
+      properties:
+        session_id: {type: string}
+        input: {type: string}
+      required: [session_id, input]
+      additionalProperties: false
+    side_effect: process
+    allowed_profiles: [base, pwn-basic, reverse-basic]
+    enabled: true
+
+  - name: session.read
+    version: "1.0"
+    description: 读取交互式会话输出，返回 output 与 artifact 引用
+    parameters:
+      type: object
+      properties:
+        session_id: {type: string}
+        wait_ms: {type: integer, minimum: 0, maximum: 10000, default: 500}
+        max_bytes: {type: integer, minimum: 1, maximum: 1048576, default: 8192}
+      required: [session_id]
+      additionalProperties: false
+    side_effect: read_only
+    allowed_profiles: [base, pwn-basic, reverse-basic]
+    enabled: true
+
+  - name: session.close
+    version: "1.0"
+    description: 关闭交互式会话
+    parameters:
+      type: object
+      properties:
+        session_id: {type: string}
+      required: [session_id]
+      additionalProperties: false
+    side_effect: process
+    allowed_profiles: [base, pwn-basic, reverse-basic]
+    enabled: true
+
+  - name: artifact.read
+    version: "1.0"
+    description: 按行、字节偏移或关键词读取大产物
+    parameters:
+      type: object
+      properties:
+        artifact_ref: {type: string, pattern: '^artifact://sha256/[0-9a-f]{64}$'}
+        line_range: {type: [array, "null"], items: {type: integer}, minItems: 2, maxItems: 2, default: null}
+        byte_range: {type: [array, "null"], items: {type: integer}, minItems: 2, maxItems: 2, default: null}
+        keyword: {type: [string, "null"], default: null}
+        offset: {type: integer, minimum: 0, default: 0, description: "行偏移，配合 limit 翻页"}
+        limit: {type: integer, minimum: 1, maximum: 2000, default: 200, description: "读取的行数"}
+      required: [artifact_ref]
+      additionalProperties: false
+    side_effect: read_only
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: ssh.exec
+    version: "1.0"
+    description: 在明确授权的 SSH 目标上执行一条命令（argv 数组，禁止 shell 拼接），返回 stdout/stderr
+    parameters:
+      type: object
+      properties:
+        host: {type: string, description: "目标主机（必须在任务的授权目标内）"}
+        port: {type: integer, minimum: 1, maximum: 65535, default: 22}
+        username: {type: string}
+        password: {type: string}
+        argv: {type: array, items: {type: string}, minItems: 1, description: "命令与参数；不要拼 shell 管道，需要管道时用 sh -c '...'"}
+        timeout_seconds: {type: integer, minimum: 1, maximum: 300, default: 60}
+      required: [host, username, password, argv]
+      additionalProperties: false
+    side_effect: network
+    allowed_profiles: [web-basic]
+    enabled: true
+    requires_authorized_remote: true
+
+  - name: web.request
+    version: "1.2"
+    description: 向明确授权的 Web 目标发起一次 HTTP 请求，保留响应头和响应体
+    parameters:
+      type: object
+      properties:
+        url: {type: string}
+        method: {type: string, enum: [GET, POST, PUT, PATCH, DELETE], default: GET}
+        headers: {type: object, additionalProperties: {type: string}, default: {}}
+        params: {type: object, additionalProperties: {type: string}, default: {}, description: "表单字段：值会自动 percent-encode，GET 进 query string，POST 同时进请求体（值里的 ? & 不会拆坏）"}
+        data: {type: [string, "null"], default: null, description: "原始请求体（字符串）；普通表单字段用 params，JSON 请求体用 json"}
+        json: {type: object, description: "JSON 请求体（对象）：由工具序列化并自动带 Content-Type: application/json，不用自己拼字符串和转义引号"}
+        body_base64: {type: [string, "null"], default: null, description: "原始字节请求体的 base64；二进制 body（protobuf、原始文件）用它，优先于 data/json"}
+        cookies: {type: [object, "null"], default: null, additionalProperties: {type: string}, description: "显式 Cookie 头：{名字: 值}。伪造 Cookie 的关卡用它，不要靠目标先 Set-Cookie"}
+        basic_auth: {type: object, description: "HTTP Basic 认证：{username, password}。由工具做 Base64 编码，不要自己拼 Authorization 头（拼错一个字符就全是 401）", properties: {username: {type: string}, password: {type: string}}}
+        timeout_seconds: {type: integer, minimum: 1, maximum: 120, default: 30}
+        follow_redirects: {type: boolean, default: true}
+      required: [url]
+      additionalProperties: false
+    side_effect: network
+    allowed_profiles: [web-basic]
+    enabled: true
+    requires_authorized_remote: true
+
+  - name: sandbox.probe
+    version: "1.0"
+    description: 探测本沙箱实际可用的可执行文件与 Python 模块（不要靠猜，也不要靠硬编码清单）
+    parameters:
+      type: object
+      properties: {}
+      additionalProperties: false
+    side_effect: read_only
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: sandbox.job_status
+    version: "1.0"
+    description: 查询后台任务状态（running/done/failed/killed/expired）与已产出字节数
+    parameters:
+      type: object
+      properties:
+        job_id: {type: string}
+      required: [job_id]
+      additionalProperties: false
+    side_effect: read_only
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: sandbox.job_output
+    version: "1.0"
+    description: 从 offset 起读取后台任务的输出，返回片段与 next_offset（可分段续读）
+    parameters:
+      type: object
+      properties:
+        job_id: {type: string}
+        offset: {type: integer, minimum: 0, default: 0}
+        limit: {type: integer, minimum: 1, maximum: 65536, default: 8192}
+      required: [job_id]
+      additionalProperties: false
+    side_effect: read_only
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: sandbox.job_kill
+    version: "1.0"
+    description: 终止后台任务（含其进程组）
+    parameters:
+      type: object
+      properties:
+        job_id: {type: string}
+      required: [job_id]
+      additionalProperties: false
+    side_effect: process
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: notes.pin
+    version: "1.0"
+    description: 把一段证据（artifact 的某段，或一句必须原样使用的值）钉进状态块，压缩不会丢
+    parameters:
+      type: object
+      properties:
+        artifact_ref: {type: [string, "null"], pattern: '^artifact://sha256/[0-9a-f]{64}$', default: null}
+        line_range: {type: [array, "null"], items: {type: integer}, minItems: 2, maxItems: 2, default: null}
+        note: {type: [string, "null"], default: null}
+      additionalProperties: false
+    side_effect: read_only
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: target.profile
+    version: "1.0"
+    description: 读取 harness 从观察里累积的目标画像：入口、认证方式、表单、端点、源码关键行、已试 payload、被拒关键词、待解问题
+    parameters:
+      type: object
+      properties: {}
+      additionalProperties: false
+    side_effect: read_only
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: binary.info
+    version: "1.0"
+    description: 读取工作区内二进制文件的结构化信息：格式/架构/位数/入口/sections/NX/PIE/RELRO/canary/导入与字符串样本
+    parameters:
+      type: object
+      properties:
+        path: {type: string, description: "工作区内的相对路径"}
+      required: [path]
+      additionalProperties: false
+    side_effect: read_only
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: image.ocr
+    version: "1.0"
+    description: 识别图片里的文字（验证码、图片里的数据）。可直接传 base64，页面内嵌的验证码不用先落盘；返回多种预处理变体的结果与置信度
+    parameters:
+      type: object
+      properties:
+        path: {type: [string, "null"], default: null, description: "工作区内的图片相对路径；与 data_base64 二选一"}
+        data_base64: {type: [string, "null"], default: null, description: "图片原始字节的 base64（可带 data:image/png;base64, 前缀）"}
+        charset: {type: [string, "null"], default: null, description: "可选；只保留这些字符的结果，例如 0123456789abcdef"}
+      additionalProperties: false
+    side_effect: read_only
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: payload.jsfuck
+    version: "1.0"
+    description: 把一句 JS 编码成只含 []()!+ 的 JSFuck 载荷并写进 workspace（过滤器禁掉字母数字和尖括号时用）。不要手写这种载荷
+    parameters:
+      type: object
+      properties:
+        code: {type: string, description: "要执行的 JS，例如 alert(1)"}
+        path: {type: string, default: "jsfuck_payload.txt", description: "载荷写进 workspace 的相对路径"}
+        execute: {type: boolean, default: true, description: "true=注入后直接执行；false=只得到代码字符串"}
+      required: [code]
+      additionalProperties: false
+    side_effect: workspace_write
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: web.upload
+    version: "1.0"
+    description: 向授权 Web 目标上传一个文件（multipart/form-data），保留响应与 Cookie 会话
+    parameters:
+      type: object
+      properties:
+        url: {type: string}
+        field: {type: string, description: "文件字段名，例如 pickle_file"}
+        filename: {type: string, default: "payload.bin"}
+        content: {type: string, description: "文本内容；与 content_base64/workspace_path 三选一"}
+        content_base64: {type: string, description: "二进制内容的 base64；与 content/workspace_path 三选一"}
+        workspace_path: {type: string, description: "工作区内文件；与 content/content_base64 三选一"}
+        content_type: {type: string, default: "application/octet-stream"}
+        extra_fields: {type: object, additionalProperties: {type: string}, default: {}}
+        headers: {type: object, additionalProperties: {type: string}, default: {}}
+        basic_auth: {type: object, description: "HTTP Basic 认证：{username, password}。由工具做 Base64 编码，不要自己拼 Authorization 头", properties: {username: {type: string}, password: {type: string}}}
+        timeout_seconds: {type: integer, minimum: 1, maximum: 120, default: 30}
+        follow_redirects: {type: boolean, default: true}
+      required: [url, field]
+      additionalProperties: false
+    side_effect: network
+    allowed_profiles: [web-basic]
+    enabled: true
+    requires_authorized_remote: true
+
+  - name: web.login
+    version: "1.0"
+    description: 解析登录表单并使用指定用户名/密码完成认证，保持 Cookie 会话
+    parameters:
+      type: object
+      properties:
+        url: {type: string}
+        username: {type: string}
+        password: {type: string}
+        timeout_seconds: {type: integer, minimum: 1, maximum: 120, default: 20}
+      required: [url, username, password]
+      additionalProperties: false
+    side_effect: network
+    allowed_profiles: [web-basic]
+    enabled: true
+    requires_authorized_remote: true
+
+  - name: web.default_login
+    version: "1.1"
+    description: 有界默认凭据检查：页面可见凭据 + demo/admin/administrator，最多 5 次
+    parameters:
+      type: object
+      properties:
+        url: {type: string}
+        username: {type: string, description: "可选；指定登录用户名，留空则用页面可见的用户名"}
+        password: {type: [string, "null"], default: null}
+        max_attempts: {type: integer, minimum: 1, maximum: 5, default: 3}
+        timeout_seconds: {type: integer, minimum: 1, maximum: 120, default: 20}
+      required: [url]
+      additionalProperties: false
+    side_effect: network
+    allowed_profiles: [web-basic]
+    enabled: true
+    requires_authorized_remote: true
+
+  - name: knowledge.lookup
+    version: "1.1"
+    description: 按需检索带来源的 CTF 知识片段，避免把完整文档塞入上下文；给出 document_id 时续读同一文档的相邻章节。这是**通用打法库**（技术表），不是题解库：查询词写漏洞类型或技术名（如「Flask 会话 伪造 secret」「SSRF 内网端口」「LFI php filter 读源码」），不要写题号或「challenge solution」——那样只会命中无关文档。观察里出现 xxx_hint 指向某篇时，直接用它给的查询词
+    parameters:
+      type: object
+      properties:
+        query: {type: string}
+        top_k: {type: integer, minimum: 1, maximum: 8, default: 4, description: "默认 4：脚本块通常最长、BM25 排名偏后，取 3 会把它挤掉"}
+        document_id: {type: string, description: 续读同一文档时使用检索结果里的 document_id}
+        chunk_id: {type: string, description: 续读时定位到的块 id}
+      required: [query]
+      additionalProperties: false
+    side_effect: read_only
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: todo.list
+    version: "1.0"
+    description: 列出当前计划（Todo）及其状态
+    parameters:
+      type: object
+      properties: {}
+      additionalProperties: false
+    side_effect: read_only
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: todo.update
+    version: "1.0"
+    description: 新增或更新一条计划项；status 为 pending/in_progress/done
+    parameters:
+      type: object
+      properties:
+        id: {type: string, description: "留空表示新建"}
+        text: {type: string}
+        status: {type: string, enum: [pending, in_progress, done], default: pending}
+      required: [text]
+      additionalProperties: false
+    side_effect: state_write
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: notes.list
+    version: "1.0"
+    description: 列出已记录的长期有用信息（Notes）
+    parameters:
+      type: object
+      properties: {}
+      additionalProperties: false
+    side_effect: read_only
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: notes.update
+    version: "1.0"
+    description: 新增或更新一条笔记（事实、推测、待确认信息）；refs 为可选的 artifact 引用
+    parameters:
+      type: object
+      properties:
+        id: {type: string, description: "留空表示新建"}
+        text: {type: string}
+        refs: {type: array, items: {type: string}, default: []}
+      required: [text]
+      additionalProperties: false
+    side_effect: state_write
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: skill.list
+    version: "1.0"
+    description: 列出可用 Skill 的目录（id、名称、版本、简短描述），不包含正文
+    parameters:
+      type: object
+      properties: {}
+      additionalProperties: false
+    side_effect: read_only
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: skill.read
+    version: "1.0"
+    description: 读取指定 Skill 的正文与参考资源（渐进披露：先 list，再 read）
+    parameters:
+      type: object
+      properties:
+        id: {type: string, description: "Skill 名称"}
+      required: [id]
+      additionalProperties: false
+    side_effect: read_only
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: candidate.submit
+    version: "1.2"
+    description: 提交候选 Flag 登记验收；独立验收通过才会结束，仅格式匹配不终止。无独立验收器时提交一次后用 finish 交付。
+    parameters:
+      type: object
+      properties:
+        candidate: {type: string, minLength: 1}
+        source_ref: {type: string, description: "可选：候选首次出现的 artifact 引用（旧写法，视为单元素来源列表）"}
+        source_refs:
+          type: array
+          items: {type: string}
+          description: "可选：支持该候选的观察来源（artifact 引用、工具调用 id）"
+        derivation_ref: {type: string, description: "可选：推导链的引用（脚本/命令的 artifact）"}
+      required: [candidate]
+      additionalProperties: false
+    side_effect: read_only
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true
+
+  - name: finish
+    version: "1.0"
+    description: >-
+      结束本次运行。status=candidate_found 交付候选（可以是只通过格式检查、未经独立验收的候选）；
+      status=no_progress 或 abort 表示没有候选并说明原因。candidate.submit 只登记候选，不会自动结束。
+    parameters:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [candidate_found, no_progress, abort]
+          default: candidate_found
+        candidate_flag:
+          type: string
+          description: "可选；省略时使用最近一次 candidate.submit 登记的候选"
+        summary:
+          type: string
+          default: ""
+      required: []
+      additionalProperties: false
+    side_effect: read_only
+    allowed_profiles: [base, crypto-basic, web-basic, pwn-basic, reverse-basic, forensics-basic]
+    enabled: true

@@ -1,0 +1,59 @@
+name: crypto-rsa
+version: 1.2.0
+status: active
+tags: [crypto, rsa]
+
+matchers:
+  extensions: [.pem, .pub]
+  keywords: [modulus, "public exponent", ciphertext, rsa, "public key", pem, "private key"]
+
+probe_questions:
+  - 是否提供 n、e、c？
+  - 是否存在多个模数或共享因数线索？
+  - 是否存在小公钥指数、私钥泄露或签名随机数复用线索？
+
+preconditions:
+  - 已提取 RSA 公钥或相关整数参数
+
+recommended_tools:
+  - workspace.read
+  - sandbox.exec
+  - artifact.read
+
+knowledge_refs:
+  - knowledge/crypto/rsa-basics.md
+  - knowledge/crypto/rsa-attacks.md
+
+scripts:
+  - scripts/rsa_factor_check.py
+
+tests:
+  - tests/test_rsa_factor_check.py
+
+provenance:
+  created_from_runs: []
+  evidence_refs: []
+  extractor_version: manual-seed-0.1
+  sources: ['knowledge/crypto/rsa-basics.md', 'knowledge/crypto/rsa-attacks.md']
+  verification: '未经真实解题运行验证（evidence_refs 为空）'
+
+common_traps:
+  - 攻击前提不成立时不要盲目运行对应脚本
+  - 区分整数、字节串和文本编码
+  - 不要把明文整数当作 Flag 直接提交，需按题目要求构造
+
+problem_pattern: 给定 RSA 公钥参数与密文，恢复明文
+trigger_conditions: [出现 pem/pub 文件, 题面提及 modulus/exponent/ciphertext]
+procedure:
+  - 提取 n、e、c
+  - 尝试分解 n 或识别已知弱点
+  - 计算 d 并恢复 m
+expected_observations:
+  - n 可被分解为两个素数
+  - pow(c, d, n) 得到有意义的整数明文
+failure_modes: [n 过大无法分解, 不存在已知弱点, 明文编码不明]
+tool_dependencies: [sandbox.exec]
+evidence_refs: []
+limitations:
+  - 仅覆盖基础 RSA 弱点
+  - 不覆盖侧信道或实现漏洞

@@ -1,0 +1,56 @@
+name: ctf-router
+version: 1.6.1
+status: active
+tags: ['ctf', 'triage', 'router']
+matchers:
+  keywords: ['ctf', 'flag', 'xbow', 'blackbox', 'range', 'web', 'pwn', 'crypto', 'reverse', 'misc', '题目', '附件', '无思路']
+probe_questions:
+  - 题目的类别和第一个可验证入口是什么？
+  - 当前证据命中了哪个技能的触发条件？
+  - 是否已经连续两次重复同一失败动作？
+preconditions:
+  - 目标属于授权任务清单
+recommended_tools:
+  - skill.list
+  - skill.read
+  - knowledge.lookup
+  - workspace.list
+  - workspace.read
+  - todo.update
+  - notes.update
+knowledge_refs: []
+scripts: []
+tests: []
+provenance:
+  created_from_runs: []
+  evidence_refs: []
+  extractor_version: qwen3-adaptation-1.0
+  sources: ['docs/knowledge', 'skill_registry/ctf-router/SKILL.md']
+  format_inspiration: 'cyber-monster-v1（只借鉴分诊/停止条件的结构）'
+  verification: '未经真实解题运行验证（evidence_refs 为空）'
+common_traps:
+  - 不要一次读取多个技能或凭技能名猜测内容
+  - 不要把模型推测当作证据
+  - 不要在无新证据时重复同一请求
+problem_pattern: 信息不足时先分诊，只选择一个最匹配的规则技能再行动。
+trigger_conditions: ['ctf', 'flag', 'xbow', 'blackbox', 'range', '无思路', '多个方向']
+procedure:
+  - 读题并归入 web/crypto/rev/pwn/misc 之一
+  - 调用 skill.list，按症状表选择一个技能
+  - 调用 skill.read 读取该技能正文
+  - 执行技能中的最小验证动作并记录证据
+  - 证据冲突时切换技能，连续两次失败则停止并汇报
+expected_observations:
+  - 一个明确的类别判断和一个已选技能
+  - 至少一条可复核证据
+failure_modes:
+  - 同时读多个技能导致上下文混乱
+  - 未选技能就盲目尝试
+  - 重复失败动作
+tool_dependencies:
+  - skill.list
+  - skill.read
+evidence_refs: []
+limitations:
+  - 仅用于授权训练靶场
+  - 不替代人工判断

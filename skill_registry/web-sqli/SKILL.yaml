@@ -1,0 +1,56 @@
+name: web-sqli
+version: 1.2.0
+status: active
+tags: ['web', 'sqli']
+matchers:
+  keywords: ['sql', 'sqli', 'union', 'injection', 'boolean', 'error-based', 'blind', '注入', '布尔', '报错', '联合查询', '盲注', '搜索']
+probe_questions:
+  - 当前页面/响应中是否存在与 web-sqli 相关的已确认输入点？
+  - 引号/布尔/时间探针是否产生可重复差异？
+  - 观察结果是否足以支持下一步，而不是重复失败动作？
+preconditions:
+  - 目标属于授权任务清单
+recommended_tools:
+  - web.request
+  - web.login
+  - web.default_login
+  - artifact.read
+  - knowledge.lookup
+knowledge_refs:
+  - playbook.md
+  - docs/knowledge/2.Web-SQL注入漏洞.md
+scripts: []
+tests: []
+provenance:
+  created_from_runs: []
+  evidence_refs: []
+  extractor_version: qwen3-adaptation-1.1
+  sources: ['docs/knowledge/2.Web-SQL注入漏洞.md', 'skill_registry/web-sqli/playbook.md']
+  format_inspiration: 'cyber-monster-v1（只借鉴结构）'
+  verification: '未经真实解题运行验证（evidence_refs 为空）'
+common_traps:
+  - 不要对登录页之外的所有参数盲目加引号
+  - 404/422 不是注入证据
+  - 避免破坏性 SQL
+  - 不要在登录表单上先做 SQLi，先判断是否该走 web-auth
+problem_pattern: 在已确认的输入点用最小探针验证 SQL 注入，再按列数提取任务所需数据。
+trigger_conditions: ['sql', 'sqli', 'union', 'injection', 'boolean', 'blind', '注入', '布尔', '报错', '联合查询', '盲注']
+procedure:
+  - 先确认参数确实进入查询
+  - 用单引号/布尔/时间三类最小探针验证
+  - 确认列数和回显位后再 UNION
+  - 只读取任务所需数据
+  - 连续两次无差异则换参数或停止
+expected_observations:
+  - 可重复的真/假响应差异或报错差异
+  - 列数/回显位/时间延迟等确定性证据
+failure_modes:
+  - 输入点未确认
+  - 把 404/422 当注入证据
+  - 使用破坏性 SQL
+tool_dependencies:
+  - web.request
+evidence_refs: []
+limitations:
+  - 仅用于授权训练靶场
+  - 不替代人工判断

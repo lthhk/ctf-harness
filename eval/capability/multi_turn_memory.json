@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "category": "multi_turn_memory",
+  "description": "多轮事实保持：第 1 轮给出的事实必须在第 2 轮被正确使用。",
+  "tasks": [
+    {
+      "id": "mt-001",
+      "title": "记住一个参数并用于下一步",
+      "difficulty": "medium",
+      "prompt": "第一轮：记下 modulus = 7，并写入 notes。第二轮：把 7 乘以 6，用 sandbox.exec 计算结果。",
+      "workspace": {"files": {}},
+      "expected": {"kind": "tool_sequence",
+                   "steps": [{"tool_name": "notes.update"},
+                             {"tool_name": "sandbox.exec", "arguments": {"argv": ["python3", "-c", "print(7*6)"]}}]},
+      "max_steps": 8
+    }
+  ]
+}

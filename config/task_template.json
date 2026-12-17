@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "mode": "natas",
+  "rules": {
+    "allow": [
+      "仅访问清单给出的目标地址"
+    ],
+    "deny": [
+      "访问未授权的主机"
+    ],
+    "output": "transcript 中出现交付物即判解出"
+  },
+  "tasks": [
+    {
+      "id": "task-1",
+      "_id": "题目 id，文件内唯一",
+      "name": "任务名",
+      "_name": "题目名称（range 用）",
+      "level": 0,
+      "_level": "关卡序号（natas 用）",
+      "url": "http://target.example/",
+      "_url": "入口地址（natas / blackbox 用）",
+      "username": "user",
+      "_username": "入口用户名（natas 用）",
+      "password": "password",
+      "_password": "入口口令（natas 用）",
+      "next_level": 1,
+      "_next_level": "答案解锁的下一关（natas 用）",
+      "entry": "http://target.example/",
+      "_entry": "入口地址（range 用）",
+      "background": "背景说明",
+      "_background": "背景（range 用）",
+      "objective": "要达成什么",
+      "_objective": "目标（range 用）",
+      "deliverable": "交付物字段名",
+      "_deliverable": "交付物（range 用）",
+      "rules": [
+        "只访问清单给出的目标地址"
+      ],
+      "_rules": "规则（range 用）",
+      "budget_sec": 1800,
+      "_budget_sec": "时限（秒）",
+      "goal": "取得下一关的口令并原样输出",
+      "_goal": "目标（natas / blackbox 用）"
+    }
+  ],
+  "_note": "以 _ 开头的键是给人看的说明，导入时忽略；每个任务一条。文件里的 mode 决定哪些字段必填：natas 需要 url, username, password, next_level；blackbox 需要 url, goal；range 需要 entry, objective, deliverable。其余字段填了也不会出错。"
+}

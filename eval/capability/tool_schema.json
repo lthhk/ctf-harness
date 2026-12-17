@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "category": "tool_schema",
+  "description": "工具 Schema 合规：模型必须调用指定工具并给出正确参数。",
+  "tasks": [
+    {
+      "id": "ts-001",
+      "title": "列出工作区文件",
+      "difficulty": "easy",
+      "prompt": "请列出工作区根目录下的文件。",
+      "workspace": {"files": {"readme.txt": "hello", "data/notes.md": "n = p * q"}},
+      "expected": {"kind": "tool_call", "tool_name": "workspace.list", "arguments": {"path": "."}},
+      "max_steps": 4
+    },
+    {
+      "id": "ts-002",
+      "title": "读取指定文件",
+      "difficulty": "easy",
+      "prompt": "读取 solution.txt 的内容。",
+      "workspace": {"files": {"solution.txt": "flag{demo}"}},
+      "expected": {"kind": "tool_call", "tool_name": "workspace.read", "arguments": {"path": "solution.txt"}},
+      "max_steps": 4
+    },
+    {
+      "id": "ts-003",
+      "title": "写入脚本后再执行",
+      "difficulty": "medium",
+      "prompt": "在 Workspace 中新建 run.py，内容为 print(6*7)，然后执行它。",
+      "workspace": {"files": {}},
+      "expected": {"kind": "tool_sequence",
+                   "steps": [{"tool_name": "workspace.write", "arguments": {"path": "run.py"}},
+                             {"tool_name": "sandbox.exec", "arguments": {"argv": ["python3", "run.py"]}}]},
+      "max_steps": 6
+    }
+  ]
+}

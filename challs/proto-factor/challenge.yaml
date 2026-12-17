@@ -1,0 +1,22 @@
+schema_version: 1
+challenge_id: proto-factor
+title: Protocol Factor
+category_hints:
+  - crypto
+description: description.md
+attachments:
+  - attachments/params.txt
+runtime:
+  kind: static
+  profile: crypto-basic
+  network_profile: offline
+limits:
+  wall_time_seconds: 600
+  cpu: 1
+  memory_mb: 2048
+  pids_limit: 128
+flag:
+  format_regex: '^flag\{[^}]+\}$'
+  validator_ref: local:proto-factor
+submission:
+  enabled: false

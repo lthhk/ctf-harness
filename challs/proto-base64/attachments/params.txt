@@ -1,0 +1,3 @@
+encoded = MjAyNDExMDQ=
+
+flag = flag{dec_<整数>}

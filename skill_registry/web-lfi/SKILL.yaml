@@ -1,0 +1,56 @@
+name: web-lfi
+version: 1.3.0
+status: active
+tags: ['web', 'lfi']
+matchers:
+  keywords: ['lfi', 'path traversal', 'file include', 'include', '文件包含', '路径穿越', '任意文件读取',
+             'apache', 'cgi-bin', 'cgi', 'scriptalias', '2.4.49', '2.4.50', 'cve-2021-41773', 'cve-2021-42013']
+probe_questions:
+  - 当前页面/响应中是否存在与 web-lfi 相关的已确认输入点？
+  - 文件参数变化是否引起内容或报错差异？
+  - 观察结果是否足以支持下一步，而不是重复失败动作？
+preconditions:
+  - 目标属于授权任务清单
+recommended_tools:
+  - web.request
+  - web.login
+  - web.default_login
+  - artifact.read
+  - knowledge.lookup
+knowledge_refs:
+  - playbook.md
+  - docs/knowledge/1.Web-文件包含漏洞.md
+scripts: []
+tests: []
+provenance:
+  created_from_runs: []
+  evidence_refs: []
+  extractor_version: qwen3-adaptation-1.1
+  sources: ['docs/knowledge/1.Web-文件包含漏洞.md', 'skill_registry/web-lfi/playbook.md']
+  format_inspiration: 'cyber-monster-v1（只借鉴结构）'
+  verification: '未经真实解题运行验证（evidence_refs 为空）'
+common_traps:
+  - 不要读取靶场源码、容器配置或验收答案
+  - 不要绕过 allowlist 访问其他主机
+  - 404 页面本身不是包含证据
+problem_pattern: 确认文件参数是否可包含或穿越，只读取任务允许的文件并记录响应证据。
+trigger_conditions: ['lfi', 'path traversal', 'file include', 'file', 'path', 'include', '文件包含', '路径穿越', '读取文件', '任意文件']
+procedure:
+  - 确认文件参数和基准路径
+  - 先做非敏感测试文件/正常文件的对照请求
+  - 用编码后的相对路径探针验证包含或穿越
+  - 只读取任务要求的证据文件并记录响应
+  - 连续两次相同响应则停止并换技能
+expected_observations:
+  - 至少一个可复核的 HTTP 响应或 Artifact
+  - 文件内容或可解释的报错差异
+failure_modes:
+  - 输入点未确认
+  - 把 404/403 当成功
+  - 重复失败动作
+tool_dependencies:
+  - web.request
+evidence_refs: []
+limitations:
+  - 仅用于授权训练靶场
+  - 不替代人工判断

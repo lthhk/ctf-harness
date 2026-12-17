@@ -1,0 +1,59 @@
+name: web-auth
+version: 1.5.0
+status: active
+tags: ['web', 'auth']
+matchers:
+  keywords: ['login', 'credential', 'token', 'cookie', 'auth', 'authorization', 'bearer', 'jwt', 'access_token', 'unauthorized', 'forbidden', '401', '403', 'role', 'scope', '登录', '密码', '认证', '授权', '权限']
+probe_questions:
+  - 当前页面/响应中是否存在与 web-auth 相关的已确认输入点？
+  - 观察结果是否足以支持下一步，而不是重复失败动作？
+preconditions:
+  - 目标属于授权任务清单
+recommended_tools:
+  - web.request
+  - web.login
+  - web.default_login
+  - artifact.read
+  - knowledge.lookup
+knowledge_refs:
+  - playbook.md
+  - knowledge/web/auth-boundary-diagnostics.md
+scripts: []
+tests: []
+provenance:
+  created_from_runs: []
+  evidence_refs: []
+  extractor_version: qwen3-adaptation-1.0
+  sources: ['skill_registry/web-auth/playbook.md', 'knowledge/web/blackbox-discipline.md', 'knowledge/web/auth-boundary-diagnostics.md']
+  format_inspiration: 'cyber-monster-v1（只借鉴结构）'
+  verification: '未经真实解题运行验证（evidence_refs 为空）'
+common_traps:
+  - 不要重复同一组失败凭据
+  - 不要无限爆破
+  - 401 不等于一定是 Basic；403 不等于一定是 SSRF
+  - 连续相同 401/403 时先确认认证方案与拒绝层，不要盲试弱密钥或 claim 变体
+  - 有合法 JWT 时先试改 payload 并保留原 signature，再考虑 alg:none 与少量弱密钥
+  - 题目禁止读取源码或容器文件系统时，不要借调试信息读取源码
+  - 303/Set-Cookie/页面出现 logout/jobs 是成功信号
+problem_pattern: 处理登录表单、默认凭据、会话保持与 401/403 鉴权边界诊断。
+trigger_conditions: ['login', 'credential', 'token', 'cookie', 'auth', 'authorization', 'bearer', 'jwt', 'unauthorized', 'forbidden', '401', '403', '登录', '密码', '认证', '权限']
+procedure:
+  - 用 web.request 读取登录页并确认 action/method/input
+  - 优先使用页面明确给出的演示凭据
+  - 失败后使用 web.default_login 做有界默认账号检查
+  - 成功后复用 Cookie，访问登录后的功能页
+  - 遇到 401/403 先读 WWW-Authenticate、响应头和正文，确认缺失凭据、认证方案、角色/scope、对象归属或代理透传哪一层
+  - 连续相同 401/403 时停止盲试，保留上游状态码/响应头/正文后验证一个可区分假设
+expected_observations:
+  - 至少一个可复核的 HTTP 响应或 Artifact
+  - 明确的下一步或停止理由
+failure_modes:
+  - 输入点未确认
+  - 重复失败动作
+  - 目标不可达或认证失败
+tool_dependencies:
+  - web.request
+evidence_refs: []
+limitations:
+  - 仅用于授权训练靶场
+  - 不替代人工判断

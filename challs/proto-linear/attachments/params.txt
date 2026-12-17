@@ -1,0 +1,3 @@
+equation: 3 * x + -10 = 29
+
+flag = flag{x_<值>}

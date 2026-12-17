@@ -1,0 +1,155 @@
+# Global security policy. Only the trusted control side may modify this file.
+# Skills can only RECOMMEND tools, never grant permissions here.
+
+network_profiles:
+  offline:
+    allow_egress: false
+    description: 本地静态文件、离线 Crypto/Reverse；executor 无网络
+  local_target:
+    allow_egress: false
+    internal_only: true
+    description: 本地 Web/Pwn 服务；executor 与 target 仅加入本次 Run 内部网络
+  authorized_remote:
+    allow_egress: true
+    require_allow_target: true
+    require_explicit_opt_in: true
+    description: 明确授权的远程靶机；白名单出口，需显式启用并记录授权范围
+
+# Declared factors of an A/B/C comparison. A run may override them; everything
+# else (task set, judging, budget, protocol) stays equal between groups.
+experiment:
+  knowledge: true
+  skills: true
+  plan_memory: true
+  progress_policy: true
+
+# Automatic experience loop.  Promoted lessons are injected into a run in
+# small numbers; reflection and feedback happen after the terminal state is
+# committed.  These knobs change cost/volume, not what counts as a success.
+experience:
+  auto_reflect: true
+  auto_consolidate: false
+  max_injected_per_run: 3
+  max_supplement_searches: 4
+
+budgets:
+  max_tool_calls: 60
+  max_tokens: 200000
+  max_wall_time_s: 1800
+  # A feedback threshold, not a cap: it adds a question to the context and never
+  # ends the run. The hard stoppers are the stalled-action gate and must_stop.
+  no_progress_feedback_after: 5
+  max_flag_rejections: 3
+  max_output_bytes_to_model: 8192       # 8 KB 初始上限，可配置，通过评测调整
+  # Full HTTP exchanges are retained in artifacts up to this size so the model
+  # can still reach content beyond its per-turn preview without inflating context.
+  max_artifact_bytes_to_store: 4194304
+
+# Named budget profiles. max_steps (model turns) is independent of max_tool_calls.
+budget_profiles:
+  default:
+    max_steps: 60
+    max_tokens: 200000
+    max_tool_calls: 60
+    max_wall_time_s: 1800
+    no_progress_feedback_after: 5
+    max_flag_rejections: 3
+    # A malformed candidate is a model mistake, not a wrong answer.
+    max_format_rejections: 6
+  # The real-model profile: every request re-sends the tool schemas and the
+  # static context (skill bodies, knowledge references, the state block), so a
+  # run spends roughly 5-6k tokens per turn before it says anything. The
+  # default stays at 200k so the older batches stay comparable.
+  real_model:
+    # The budget of a run that has to finish a chain (register, log in,
+    # exploit, read).  A long chain re-sends a growing context every turn: at
+    # ~13k tokens per request, 80 turns cost more than a million tokens, and
+    # the run stops on the budget before the wall clock does.  A level that
+    # needs more room than this is a level the model cannot solve by trying
+    # longer, so the budget is bounded on purpose.
+    max_steps: 80
+    max_tokens: 2000000
+    max_tool_calls: 80
+    max_wall_time_s: 2700
+    no_progress_feedback_after: 5
+    max_flag_rejections: 3
+    # A malformed candidate is a model mistake, not a wrong answer.
+    max_format_rejections: 6
+  # The Range profile: recon -> exploit -> lateral movement -> evidence, with no
+  # FLAG to aim at and a deliverable that is a business string. Sixty tool calls
+  # is a single-target budget; a chain of four phases needs its own.
+  # The guide gives phase one (Natas) no time limit; the levels get harder as
+  # they go, and a hard level needs the room to work in.
+  phase1:
+    max_steps: 600
+    max_tokens: 12000000
+    max_tool_calls: 600
+    max_wall_time_s: 7200
+    no_progress_feedback_after: 8
+    max_flag_rejections: 5
+    max_format_rejections: 6
+  range:
+    max_steps: 600
+    max_tokens: 50000000
+    max_tool_calls: 600
+    max_wall_time_s: 2700
+    no_progress_feedback_after: 8
+    max_flag_rejections: 5
+    max_format_rejections: 6
+
+  # A shared anonymous endpoint is rate limited per hour: a run has to fit in a
+  # few dozen requests, so the step and tool budgets are smaller than `real_model`.
+  anon_endpoint:
+    max_steps: 30
+    max_tokens: 400000
+    max_tool_calls: 30
+    max_wall_time_s: 1800
+    no_progress_feedback_after: 5
+    max_flag_rejections: 3
+    max_format_rejections: 6
+
+# 连续执行多个任务：一个任务跑完再跑下一个，中间不并行。
+# 同一时刻只允许一个 run：别的进程里也有 run 在跑时，队列先等它结束。
+task_queue:
+  enabled: true
+  max_tasks: 20
+  # 一个任务失败后是否停下；关掉时剩下的任务照跑。
+  stop_on_failure: false
+  # 一个任务最多跑多久（秒）。
+  timeout_per_task_s: 3600
+
+submission:
+  enabled_by_default: false
+  max_attempts: 3
+  min_interval_s: 10
+  require_enable_submission_flag: true
+
+secret_env_blacklist:
+  - LLM_API_KEY
+  - CTFD_TOKEN
+  - EMBED_API_KEY
+  - AWS_SECRET_ACCESS_KEY
+  - VALIDATOR_SECRET
+
+path:
+  reject_dotdot: true
+  reject_symlink_escape: true
+  reject_absolute_outside_workspace: true
+
+# Tools with these side effects are non-idempotent; never auto-replay on resume.
+non_idempotent_side_effects: [network, process, workspace_write]
+
+# Execution backend. local-subprocess is NOT a security boundary.
+executor:
+  backend: local-subprocess
+  docker_enabled: false
+  docker_image: python:3.12-slim
+  docker_network: none          # none | bridge (an internal network for local targets)
+  docker_note: >-
+    sandbox/docker_runtime.py implements the isolation contract:
+    no docker.sock mount, no --privileged, --cap-drop ALL, non-root (65534),
+    read-only rootfs, no-new-privileges, default seccomp,
+    CPU/memory/pid limits, --network none by default.
+    It stays off by default: local-subprocess is for trusted local development
+    and regression runs only. Do not enable it for untrusted challenges without
+    verifying the isolation in tests/integration/test_runtime_lifecycle.py.

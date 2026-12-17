@@ -1,0 +1,60 @@
+name: crypto-analysis
+version: 1.1.0
+status: active
+tags: ['crypto', 'math']
+matchers:
+  keywords: ['rsa', 'ecdsa', 'dsa', 'aes', 'des', 'ecb', 'cbc', 'gcm', 'nonce', 'signature', 'lattice', 'lll', 'svp', 'cvp', 'lwe', 'hill', 'vigenere', 'caesar', 'affine', '密码', '加密', '签名', '模数', '公钥', '私钥', '维纳']
+  extensions: ['.pem', '.pub', '.key', '.crt']
+probe_questions:
+  - 题目给的是公钥、密文、签名、矩阵还是字母表？
+  - 是否已经能用一个最小脚本复现题目中的数学关系？
+  - 当前假设是否被至少一个计算结果支持？
+preconditions:
+  - 目标属于授权任务清单
+recommended_tools:
+  - workspace.read
+  - workspace.write
+  - sandbox.exec
+  - artifact.read
+  - knowledge.lookup
+knowledge_refs:
+  - docs/knowledge/13.Crypto-RSA.md
+  - docs/knowledge/14.Crypto-分组模式.md
+  - docs/knowledge/12.Crypto-签名算法.md
+  - docs/knowledge/15.Crypto-Hill密码.md
+  - docs/knowledge/11.Crypto-格密码.md
+scripts: []
+tests: []
+provenance:
+  created_from_runs: []
+  evidence_refs: []
+  extractor_version: qwen3-adaptation-1.0
+  sources: ['docs/knowledge/11.Crypto-格密码.md', 'docs/knowledge/12.Crypto-签名算法.md', 'docs/knowledge/13.Crypto-RSA.md', 'docs/knowledge/14.Crypto-分组模式.md', 'docs/knowledge/15.Crypto-Hill密码.md']
+  format_inspiration: 'cyber-monster-v1（只借鉴 IF-THEN/停止条件的结构，正文来自上述中文文档）'
+  verification: '未经真实解题运行验证（evidence_refs 为空）'
+common_traps:
+  - 不要在没有密钥材料时把编码问题误判为加密问题
+  - 不要直接分解过大的 n 或暴力搜索大密钥空间
+  - 不要伪造未实际计算出的明文或签名
+problem_pattern: 根据题目给出的数学材料选择 RSA、分组模式、签名、古典或格分析分支。
+trigger_conditions: ['rsa', 'ecdsa', 'dsa', 'aes', 'ecb', 'cbc', 'signature', 'lattice', 'lll', 'hill', 'vigenere', '密码', '加密', '签名', '模数', '分组', '格']
+procedure:
+  - 列出题目给出的全部数学对象和未知量
+  - 按决策表选择一个分支，不混用
+  - 写最小脚本验证一个可证伪的假设
+  - 用计算结果而不是猜测恢复明文或密钥
+  - 得到候选后按公开格式提交，不篡改候选
+expected_observations:
+  - 一个可复现的中间量或明文
+  - 脚本输出与题目数据能对上
+failure_modes:
+  - 选错分支导致无效计算
+  - 对不可行规模做暴力搜索
+  - 未验证假设就下结论
+tool_dependencies:
+  - sandbox.exec
+  - workspace.write
+evidence_refs: []
+limitations:
+  - 仅用于授权训练靶场
+  - 仅使用题目提供或可推导的材料

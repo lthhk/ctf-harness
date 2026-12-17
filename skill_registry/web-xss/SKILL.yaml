@@ -1,0 +1,54 @@
+name: web-xss
+version: 1.2.0
+status: active
+tags: ['web', 'xss']
+matchers:
+  keywords: ['xss', '跨站脚本', '反射型', '存储型', 'onerror', 'onload', 'alert(', 'javascript:', '关键字过滤', '黑名单绕过', '过滤器']
+  extensions: []
+probe_questions:
+  - 输入是否原样出现在响应的 HTML 里？
+  - 过滤提示里被禁的是哪个关键字/标签？
+  - 页面要求的触发行为有没有真的发生？
+preconditions:
+  - 目标属于授权任务清单
+recommended_tools:
+  - web.request
+  - knowledge.lookup
+  - artifact.read
+knowledge_refs:
+  - playbook.md
+scripts: []
+tests: []
+provenance:
+  created_from_runs: []
+  evidence_refs: []
+  extractor_version: qwen3-adaptation-1.1
+  sources: ['skill_registry/web-xss/playbook.md']
+  format_inspiration: 'cyber-monster-v1（只借鉴结构）'
+  verification: '未经真实解题运行验证（evidence_refs 为空）'
+common_traps:
+  - 输入不回显就不是 XSS
+  - payload 形式正确不等于行为已触发
+  - 不要做超出题目要求的行为
+problem_pattern: 在确认输入被反射到页面之后，构造能真正触发目标行为的 XSS payload。
+trigger_conditions: ['xss', '跨站脚本', '反射型', 'onerror', 'alert', '关键字过滤', '黑名单']
+procedure:
+  - 先确认输入回显
+  - 用最小探针确定注入上下文
+  - 读过滤提示确定被禁关键字
+  - 一次一种绕过方式
+  - 以页面给出的行为结果为准
+expected_observations:
+  - 输入原样出现在 HTML 里
+  - 过滤提示指出被禁用的关键字
+  - 页面出现要求的提示、奖励或 flag
+failure_modes:
+  - 把不回显的输入当 XSS
+  - 只改 payload 形式没有触发行为
+  - 一次发多个变形
+tool_dependencies:
+  - web.request
+evidence_refs: []
+limitations:
+  - 仅用于授权训练靶场
+  - 不提供真实系统持久化利用

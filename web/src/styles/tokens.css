@@ -1,0 +1,116 @@
+/* Design tokens — the single source of truth for the console palette and metrics.
+   Values are fixed by the design spec (docs/CTF-Harness-V3-Final-Design.md §11).
+
+   Two layers live here:
+   1. the semantic layer (surfaces / text / border / accent / status) — the
+      contract other work packages code against;
+   2. the legacy aliases at the bottom — old variable names simply point at
+      the semantic layer, so there is exactly one place to change a value. */
+
+:root {
+  /* ---------- surfaces ---------- */
+  --surface-page: #101621;
+  --surface-sidebar: #131b28;
+  --surface-panel: #182232;
+  --surface-raised: #1e2939;
+  --surface-selected: #202d40;
+
+  /* ---------- text ---------- */
+  --text-primary: #e7edf6;
+  --text-secondary: #a7b6cb;
+  --text-muted: #7e8da3;
+
+  /* ---------- borders ---------- */
+  --border-subtle: #2a3547;
+  --border-control: #344257;
+
+  /* ---------- accent & status ---------- */
+  --accent: #b1a9ff;
+  --accent-contrast: #10131c;
+  --status-verified: #6ed2ac;
+  --status-pending: #f0bd77;
+  --status-failed: #ee8792;
+  --focus-ring: #b1a9ff;
+
+  /* ---------- type scale ---------- */
+  --fs-page-title: 23px;
+  --fs-section: 15px;
+  --fs-body: 14px;
+  --fs-mono: 12.5px;
+  --fs-helper: 12px;
+  --lh-body: 1.6;
+
+  /* ---------- spacing scale ---------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+
+  /* ---------- radii ---------- */
+  --radius-control: 6px;
+  --radius-panel: 9px;
+  --radius-pill: 999px;
+
+  /* ---------- control metrics ---------- */
+  --control-h: 36px;
+  --control-h-compact: 32px;
+  --touch-target: 44px;
+  --control-pad-x: var(--sp-3);
+  --panel-pad: var(--sp-3);
+  --page-pad-x: var(--sp-5);
+  --page-pad-y: var(--sp-4);
+  --side-pad: var(--sp-3);
+  --row-gap: var(--sp-2);
+
+  /* ---------- motion ---------- */
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+
+  /* ---------- layout ---------- */
+  --side-w: 224px;
+  --right-w: 320px;
+
+  /* ---------- fonts ---------- */
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", sans-serif;
+
+  /* ---------- legacy aliases ---------- */
+  --bg: var(--surface-page);
+  --side: var(--surface-sidebar);
+  --panel: var(--surface-panel);
+  --panel-2: var(--surface-raised);
+  --line: var(--border-control);
+  --border: var(--border-subtle);
+  --text: var(--text-primary);
+  --muted: var(--text-secondary);
+  --purple: var(--accent);
+  --green: var(--status-verified);
+  --amber: var(--status-pending);
+  --red: var(--status-failed);
+  --radius: var(--radius-panel);
+  --radius-sm: var(--radius-control);
+
+  /* Log levels */
+  --l0: var(--status-verified);
+  --l1: var(--accent);
+  --l2: var(--text-secondary);
+  --l3: var(--status-pending);
+
+  /* Scrim used by the mobile drawer */
+  --overlay: rgba(16, 22, 33, 0.72);
+}
+
+/* Compact density: layout only, never a change of what is displayed. */
+html[data-density='compact'],
+html.density-compact {
+  --control-h: var(--control-h-compact);
+  --control-pad-x: var(--sp-2);
+  --panel-pad: var(--sp-2);
+  --page-pad-x: var(--sp-4);
+  --page-pad-y: var(--sp-3);
+  --side-pad: var(--sp-2);
+  --row-gap: var(--sp-1);
+}

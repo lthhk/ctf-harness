@@ -1,0 +1,58 @@
+name: web-deser
+version: 1.4.0
+status: active
+tags: ['web', 'deserialization']
+matchers:
+  keywords: ['deserialization', 'pickle', 'serialize', 'phar', 'gadget', '反序列化', '序列化', '对象注入']
+probe_questions:
+  - 当前页面/响应中是否存在与 web-deser 相关的已确认输入点？
+  - 解码后的值是否呈现某种序列化格式或运行时错误？
+  - 观察结果是否足以支持下一步，而不是重复失败动作？
+preconditions:
+  - 目标属于授权任务清单
+recommended_tools:
+  - web.request
+  - web.upload
+  - web.login
+  - web.default_login
+  - artifact.read
+  - knowledge.lookup
+knowledge_refs:
+  - playbook.md
+  - docs/knowledge/3.Web-反序列化漏洞.md
+scripts: []
+tests: []
+provenance:
+  created_from_runs: []
+  evidence_refs: []
+  extractor_version: qwen3-adaptation-1.1
+  sources: ['docs/knowledge/3.Web-反序列化漏洞.md', 'skill_registry/web-deser/playbook.md']
+  format_inspiration: 'cyber-monster-v1（只借鉴结构）'
+  verification: '未经真实解题运行验证（evidence_refs 为空）'
+common_traps:
+  - 不要把 base64 字符串都当反序列化
+  - 不要利用未授权目标
+  - 不要执行破坏性 payload 或落盘 webshell
+problem_pattern: 识别 Cookie/参数中的序列化对象，确认技术栈后做最小只读验证。
+trigger_conditions: ['deserialization', 'pickle', 'serialize', 'phar', 'cookie', 'session', 'java', 'yaml', '反序列化', '序列化']
+procedure:
+  - 识别 Cookie/参数中的序列化对象并解码
+  - 从格式特征确认语言/框架
+  - 用安全探针或错误差异验证可控性
+  - 只做只读验证，不执行破坏性 payload
+  - 遇到文件字段用 sandbox.exec 生成载荷文件，再用 web.upload 的 workspace_path 上传
+  - 无解码特征或连续两次无差异则停止
+expected_observations:
+  - 可复核的解码结果或错误差异
+  - 明确的序列化格式/技术栈判断
+failure_modes:
+  - 把普通 base64 当反序列化
+  - 未确认技术栈就套 gadget
+  - 执行破坏性 payload
+tool_dependencies:
+  - web.request
+  - web.upload
+evidence_refs: []
+limitations:
+  - 仅用于授权训练靶场
+  - 不提供真实系统的持久化利用

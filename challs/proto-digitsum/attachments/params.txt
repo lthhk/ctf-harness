@@ -1,0 +1,3 @@
+number = 98765
+
+flag = flag{sum_<值>}

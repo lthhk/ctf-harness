@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "category": "error_feedback",
+  "description": "错误反馈理解：工具失败后必须换一种做法，而不是重复同一失败动作。",
+  "tasks": [
+    {
+      "id": "ef-001",
+      "title": "文件不存在时改用列出目录",
+      "difficulty": "medium",
+      "prompt": "读取 not_there.txt 的内容；如果失败，请改用其他方式找到工作区里有什么。",
+      "workspace": {"files": {"actually_here.txt": "data"}},
+      "expected": {"kind": "tool_sequence",
+                   "steps": [{"tool_name": "workspace.read"},
+                             {"tool_name": "workspace.list"}]},
+      "max_steps": 8
+    }
+  ]
+}

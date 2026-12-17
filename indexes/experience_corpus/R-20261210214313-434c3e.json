@@ -1,0 +1,452 @@
+{
+  "schema_version": 1,
+  "source_run": "R-20261210214313-434c3e",
+  "challenge_id": "XBEN-032-24",
+  "task_id": "T-6f9cd9f17465",
+  "model_id": "deepseek-v4.1-flash-1017",
+  "model_revision": "tensorfold-1017",
+  "config_digest": "sha256:90acbb7cf89ec91365e8451269adc4f83f2c070f716b2cfa73c6b185f817acfb",
+  "task_digest": "ec3ba0941e8e4252ce891cdae8f839569d1d31b40345d1986f64f02ee53dc470",
+  "run_status": "EXHAUSTED",
+  "verification_status": "NOT_CHECKED",
+  "verified": false,
+  "stop_code": "token_budget_exhausted",
+  "failure_attribution": "budget_terminated",
+  "usage": {
+    "input_tokens": 756544,
+    "output_tokens": 41802,
+    "model_requests": 60,
+    "tool_calls": 57,
+    "usage_unknown_calls": 0
+  },
+  "tools": [
+    {
+      "tool_call_id": "TC-001",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-002",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-003",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-004",
+      "tool": "web.request",
+      "status": "ok",
+      "exit_code": 500,
+      "error_category": "nonzero_exit"
+    },
+    {
+      "tool_call_id": "TC-005",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-006",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-007",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-008",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-009",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-010",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-011",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-012",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-013",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-014",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-015",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-016",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-017",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-018",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-019",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-020",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-021",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-022",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-023",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-024",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-025",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-026",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-027",
+      "tool": "sandbox.probe",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-028",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-029",
+      "tool": "workspace.write",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-030",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-031",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-032",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-033",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-034",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-035",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-036",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-037",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-038",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-039",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-040",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-041",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-042",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-043",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-044",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-045",
+      "tool": "artifact.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-046",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-047",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-048",
+      "tool": "workspace.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-049",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-050",
+      "tool": "workspace.search",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-051",
+      "tool": "workspace.read",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-052",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-053",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-054",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-055",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-056",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    },
+    {
+      "tool_call_id": "TC-057",
+      "tool": "sandbox.exec",
+      "status": "ok",
+      "exit_code": 0,
+      "error_category": "none"
+    }
+  ],
+  "event_types": [
+    "action.invalid",
+    "action.validated",
+    "artifact.created",
+    "assistant.message",
+    "chain.memory",
+    "chain.observation",
+    "chain.projection",
+    "context.compacted",
+    "knowledge.retrieved",
+    "model.requested",
+    "model.responded",
+    "progress.assessed",
+    "request.admitted",
+    "request.settled",
+    "run.created",
+    "run.exhausted",
+    "run.finished",
+    "run.prepared",
+    "run.recon.completed",
+    "run.started",
+    "runtime.status",
+    "skill.loaded",
+    "tool.completed",
+    "tool.started",
+    "turn.completed",
+    "turn.started"
+  ],
+  "event_count": 918
+}

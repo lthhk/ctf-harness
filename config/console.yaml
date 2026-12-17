@@ -1,0 +1,18 @@
+# Web console, storage and pagination (design doc §15). Paths are relative to
+# CTF_HARNESS_HOME. The formal database and the test database never share a file.
+api:
+  host: 127.0.0.1
+  port: 8765
+storage:
+  formal_db: var/runtime/harness.sqlite3
+  test_db: var/test/harness.sqlite3
+  import_diagnostics: var/runtime/import-diagnostics
+sse:
+  poll_interval_s: 0.5
+  heartbeat_s: 15
+  # A stream is bounded so a run left non-terminal cannot hold a connection
+  # forever; the client resumes with Last-Event-ID.
+  max_stream_s: 3600
+pagination:
+  default_page_size: 50
+  max_page_size: 500

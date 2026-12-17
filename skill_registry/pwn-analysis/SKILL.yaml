@@ -1,0 +1,66 @@
+name: pwn-analysis
+version: 1.1.0
+status: active
+tags: ['pwn', 'binary', 'exploit']
+matchers:
+  keywords: ['pwn', 'overflow', 'ret2libc', 'ret2shellcode', 'ret2syscall', 'ret2win', 'rop', 'shellcode', 'canary', 'nx', 'pie', 'aslr', 'format string', 'heap', '溢出', '栈溢出', '堆', '整数溢出', '劫持', '漏洞利用']
+probe_questions:
+  - 二进制有哪些保护，崩溃时能否控制返回地址？
+  - 是否存在可直接跳转的 win 函数、syscall  gadget 或可写可执行区域？
+  - 是否需要先泄露 canary/PIE/libc 基址？
+preconditions:
+  - 目标属于授权任务清单
+  - 只在授权靶场或本地沙箱内测试利用
+recommended_tools:
+  - sandbox.exec
+  - workspace.read
+  - workspace.write
+  - artifact.read
+  - session.open
+  - session.write
+  - session.read
+  - session.close
+  - knowledge.lookup
+knowledge_refs:
+  - knowledge/pwn/stack-overflow.md
+  - knowledge/pwn/integer-overflow.md
+  - knowledge/pwn/ret2libc.md
+  - knowledge/pwn/ret2shellcode.md
+  - knowledge/pwn/ret2syscall.md
+scripts: []
+tests: []
+provenance:
+  created_from_runs: []
+  evidence_refs: []
+  extractor_version: qwen3-adaptation-1.0
+  sources: ['docs/knowledge/Pwn-栈溢出原理.pdf', 'docs/knowledge/Pwn-整数溢出.pdf', 'docs/knowledge/Pwn-ret2libc.pdf', 'docs/knowledge/Pwn-ret2shellcode.pdf', 'docs/knowledge/Pwn-ret2syscall.pdf']
+  distilled_to: ['knowledge/pwn/stack-overflow.md', 'knowledge/pwn/integer-overflow.md', 'knowledge/pwn/ret2libc.md', 'knowledge/pwn/ret2shellcode.md', 'knowledge/pwn/ret2syscall.md']
+  format_inspiration: 'cyber-monster-v1（只借鉴结构）'
+  verification: '未经真实解题运行验证（evidence_refs 为空）'
+common_traps:
+  - 不要对未授权目标发送利用
+  - 不要在未确认偏移时反复猜返回地址
+  - 不要忽略 64 位栈对齐导致 system 崩溃
+  - 不要把本地 libc 当成远程 libc
+problem_pattern: 先确认保护与崩溃控制，再按 ret2win/ret2libc/ret2shellcode/ret2syscall/整数溢出分支构造最小利用。
+trigger_conditions: ['pwn', 'overflow', 'ret2libc', 'ret2shellcode', 'ret2syscall', 'ret2win', 'rop', 'shellcode', 'canary', 'nx', 'pie', '溢出', '栈', '整数']
+procedure:
+  - 用 file/checksec 确认架构与保护
+  - 用 cyclic 定位偏移并确认返回地址可控
+  - 按保护选择 ret2win/ret2libc/ret2shellcode/ret2syscall
+  - 先本地复现，再对授权远程目标执行
+  - 取得最小证据后停止，不落地持久化
+expected_observations:
+  - 可控的返回地址或明确的泄露值
+  - 本地脚本能稳定得到 shell/读取目标
+failure_modes:
+  - 偏移错误导致崩溃
+  - libc 版本不匹配
+  - 栈对齐/坏字符未处理
+tool_dependencies:
+  - sandbox.exec
+  - session.open
+evidence_refs: []
+limitations:
+  - 仅用于授权靶场
+  - 堆利用仅覆盖基础分诊，复杂分配器需另读资料

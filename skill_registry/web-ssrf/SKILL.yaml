@@ -1,0 +1,55 @@
+name: web-ssrf
+version: 1.8.0
+status: active
+tags: ['web', 'ssrf']
+matchers:
+  keywords: ['ssrf', '服务端请求伪造', '内网', 'internal', '抓取', '代理转发', 'webhook', '回调地址', 'url 预览', 'fetch url', '内部网络', 'localhost', '127.0.0.1', 'fetch', 'internal service', 'only accessible from', 'only reachable', 'url to fetch']
+  extensions: []
+probe_questions:
+  - 哪个参数是让服务端去请求的完整 URL？
+  - 页面给出的内网主机/服务名是什么？
+  - 抓回来的内容来自内网还是你自己的机器？
+preconditions:
+  - 目标属于授权任务清单
+recommended_tools:
+  - web.request
+  - knowledge.lookup
+  - artifact.read
+knowledge_refs:
+  - playbook.md
+  - knowledge/web/auth-boundary-diagnostics.md
+  - knowledge/web/output-and-pivot-discipline.md
+scripts: []
+tests: []
+provenance:
+  created_from_runs: []
+  evidence_refs: []
+  extractor_version: qwen3-adaptation-1.1
+  sources: ['skill_registry/web-ssrf/playbook.md', 'knowledge/web/auth-boundary-diagnostics.md', 'knowledge/web/output-and-pivot-discipline.md']
+  format_inspiration: 'cyber-monster-v1（只借鉴结构）'
+  verification: '未经真实解题运行验证（evidence_refs 为空）'
+common_traps:
+  - 不要自己直接访问内网地址
+  - 抓到自己首页说明没打到内网
+  - 内网首页往往就是入口，不要先猜路径
+  - 题目禁止读取源码或容器文件系统时不要试 file:// 或系统文件路径
+  - 不要盲扫整个网段或云元数据地址，优先使用页面/JS/OpenAPI 给出的内网 API
+  - 内网服务返回 401/403 时先保留响应头/正文并按认证授权边界排查，不要直接放弃或盲试载荷
+problem_pattern: 让服务端代替自己去访问它能访问、而你访问不到的目标。
+trigger_conditions: ['ssrf', '内网', '抓取', 'fetch url', '代理', 'webhook']
+procedure:
+  - 找到让服务端请求 URL 的参数
+  - 用页面给出的内网地址原样请求
+  - 读抓回来的内容再决定下一步
+expected_observations:
+  - 抓回的内容与外面看到的不同
+  - 内网页面里出现敏感数据
+failure_modes:
+  - 自己直接去请求内网地址
+  - 没换地址就反复抓同一个 URL
+tool_dependencies:
+  - web.request
+evidence_refs: []
+limitations:
+  - 仅用于授权训练靶场
+  - 只请求题目授权的内部目标

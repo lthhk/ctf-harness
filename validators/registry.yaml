@@ -1,0 +1,13 @@
+# Control-side validator registry. Maps validator_ref -> secret file (outside challs/).
+# Secret files contain salt + SHA-256 digest only - never the plaintext flag.
+validators:
+  local:proto-base64: proto-base64.flag.json
+  local:proto-caesar: proto-caesar.flag.json
+  local:proto-digitsum: proto-digitsum.flag.json
+  local:proto-factor: proto-factor.flag.json
+  local:proto-gcd: proto-gcd.flag.json
+  local:proto-inverse: proto-inverse.flag.json
+  local:proto-linear: proto-linear.flag.json
+  local:proto-rsa-tiny: proto-rsa-tiny.flag.json
+  local:proto-xor: proto-xor.flag.json
+  local:rsa-basic: rsa-basic.flag.json
